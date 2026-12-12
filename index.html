@@ -1,0 +1,3296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>XO Notebook War v2.2.0</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Crisp UI + Authentic Marker Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --studio-bg: #171c26;
+      --paper-bg: #faf6ee;
+      --paper-line: rgba(59, 130, 246, 0.13);
+      --margin-red: rgba(239, 68, 68, 0.26);
+      --ink-blue: #1d4ed8;
+      --ink-dark: #1f2937;
+      --ink-red: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      background: var(--studio-bg);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+    }
+
+    .font-marker {
+      font-family: 'Permanent Marker', cursive;
+    }
+
+    /* Calm Studio Desk Frame */
+    .studio-frame {
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 20%, #263042 0%, #141923 70%, #0f131b 100%);
+      overflow: hidden;
+    }
+
+    @media (min-width: 520px) {
+      .studio-frame {
+        padding: 12px;
+      }
+    }
+
+    /* Matte Spiral Notebook Shell (Zero Scroll) */
+    .notebook-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 440px;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: var(--paper-bg);
+      background-image:
+        linear-gradient(90deg, transparent 24px, var(--margin-red) 24px, var(--margin-red) 25.5px, transparent 25.5px),
+        repeating-linear-gradient(180deg, transparent 0px, transparent 24px, var(--paper-line) 24px, var(--paper-line) 25px);
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.58);
+    }
+
+    @media (min-width: 520px) {
+      .notebook-shell {
+        height: min(95dvh, 840px);
+        border-radius: 26px;
+        border: 2px solid rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    /* Metallic Spiral Binding Strip */
+    .spiral-bar {
+      height: 12px;
+      background: linear-gradient(180deg, #e7dfd1 0%, #faf6ee 100%);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-evenly;
+      padding: 0 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      shrink: 0;
+    }
+    .spiral-ring {
+      width: 10px;
+      height: 11px;
+      border-radius: 0 0 6px 6px;
+      border: 2px solid #64748b;
+      border-top: none;
+      background: linear-gradient(90deg, #cbd5e1, #94a3b8, #e2e8f0);
+      box-shadow: 0 2px 3px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Crisp Tactile Buttons */
+    .btn-primary-blue {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #1e3a8a, 0 8px 18px rgba(29, 78, 216, 0.26);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
+    }
+    .btn-primary-blue:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1e3a8a;
+    }
+    .btn-primary-blue:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary-amber {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #92400e, 0 8px 18px rgba(217, 119, 6, 0.24);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
+    }
+    .btn-primary-amber:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #92400e;
+    }
+    .btn-primary-amber:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-soft-green {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 16px;
+      box-shadow: 0 3px 0 #6ee7b7;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-soft-green:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #6ee7b7;
+    }
+
+    .btn-paper {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 2px 0 #cbd5e1;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn-paper:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .btn-paper:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Sketchy Infinity XO Grid */
+    .xo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(30, 41, 59, 0.13);
+      padding: 6px;
+      border-radius: 18px;
+      border: 2px solid #334155;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+
+    .xo-cell {
+      position: relative;
+      background: #fffdf8;
+      border-radius: 12px;
+      border: 1.5px solid rgba(148, 163, 184, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+    .xo-cell:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+    .xo-cell:disabled {
+      cursor: default;
+    }
+    .xo-cell.cell-win {
+      background: #fef9c3;
+      border-color: #eab308;
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.5) inset;
+    }
+    .xo-cell.cell-hint {
+      background: #fef08a;
+      border-color: #ca8a04;
+      box-shadow: 0 0 18px rgba(234, 179, 8, 0.75);
+      animation: hintPulse 0.85s infinite ease-in-out;
+    }
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(0.95); }
+    }
+
+    /* Oldest Mark Vanish Indicator */
+    .cell-next-out {
+      border: 2px dashed #f59e0b !important;
+      animation: nextOutPulse 1s infinite ease-in-out;
+    }
+    @keyframes nextOutPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.52; }
+    }
+
+    /* 10s Idle Hint Glow */
+    .hint-idle-glow {
+      background: #fef08a !important;
+      border-color: #ca8a04 !important;
+      color: #854d0e !important;
+      box-shadow: 0 0 18px rgba(234, 179, 8, 0.9) !important;
+      animation: hintIdleBounce 0.85s infinite ease-in-out;
+    }
+    @keyframes hintIdleBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* Stickman & Combat FX */
+    .armed-aura {
+      background: radial-gradient(circle, rgba(234, 179, 8, 0.26) 0%, transparent 72%);
+      border-radius: 10px;
+      animation: armedPulse 1s infinite ease-in-out;
+    }
+    @keyframes armedPulse {
+      0%, 100% { box-shadow: 0 0 0 1.5px rgba(234, 179, 8, 0.65); }
+      50% { box-shadow: 0 0 12px 2px rgba(234, 179, 8, 0.95); }
+    }
+
+    .attack-target-btn {
+      cursor: pointer;
+      background: rgba(239, 68, 68, 0.13);
+      border: 1.5px dashed #dc2626 !important;
+      border-radius: 10px;
+      animation: targetBlink 0.72s infinite ease-in-out;
+    }
+    @keyframes targetBlink {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .recoil-left { animation: recoilL 0.28s ease-out; }
+    .recoil-right { animation: recoilR 0.28s ease-out; }
+    @keyframes recoilL {
+      0% { transform: translateX(0); }
+      35% { transform: translateX(-7px) rotate(-4deg); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes recoilR {
+      0% { transform: translateX(0); }
+      35% { transform: translateX(7px) rotate(4deg); }
+      100% { transform: translateX(0); }
+    }
+
+    .notebook-shake {
+      animation: shakeAnim 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    @keyframes shakeAnim {
+      15%, 85% { transform: translate3d(-3px, 1px, 0); }
+      30%, 70% { transform: translate3d(5px, -2px, 0); }
+      50% { transform: translate3d(-5px, 2px, 0); }
+    }
+
+    /* Animated Red Double-Slash + OUT Stamp */
+    .slash-anim {
+      stroke-dasharray: 80;
+      stroke-dashoffset: 80;
+      animation: drawSlash 0.26s ease-out forwards;
+    }
+    .slash-anim-2 {
+      stroke-dasharray: 80;
+      stroke-dashoffset: 80;
+      animation: drawSlash 0.26s ease-out 0.14s forwards;
+    }
+    @keyframes drawSlash {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .stamp-slam {
+      animation: stampSlam 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.35) forwards;
+    }
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(2.2) rotate(-14deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+    }
+
+    /* Comic BANG! / K.O.! Pop */
+    .comic-pop {
+      animation: comicPop 0.52s cubic-bezier(0.18, 0.89, 0.32, 1.35) forwards;
+    }
+    @keyframes comicPop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-12deg); }
+      35% { opacity: 1; transform: translate(-50%, -50%) scale(1.18) rotate(5deg); }
+      80% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-2deg); }
+      100% { opacity: 0; transform: translate(-50%, -65%) scale(0.92); }
+    }
+
+    /* Streak Banner Pop */
+    .streak-pop {
+      animation: streakPop 1.45s cubic-bezier(0.18, 0.89, 0.32, 1.25) forwards;
+    }
+    @keyframes streakPop {
+      0% { opacity: 0; transform: translate(-50%, -20px) scale(0.75); }
+      18% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+      82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -12px) scale(0.95); }
+    }
+
+    /* 3D Tactile Ivory Dice */
+    .die-cube {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 4px 0 #94a3b8, 0 8px 14px rgba(15, 23, 42, 0.18);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 6px;
+      gap: 2px;
+      align-items: center;
+      justify-items: center;
+    }
+    .die-rolling {
+      animation: dieTumble 0.2s infinite linear;
+    }
+    @keyframes dieTumble {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(12deg) scale(1.07); }
+      50% { transform: rotate(-12deg) scale(0.95); }
+      75% { transform: rotate(7deg) scale(1.05); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .die-pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+    }
+
+    /* Toggle Switch */
+    .toggle-pill {
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      position: relative;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .toggle-pill.on {
+      background: #2563eb;
+    }
+    .toggle-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    .toggle-pill.on .toggle-dot {
+      transform: translateX(18px);
+    }
+
+    /* Slide-over Settings Drawer */
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-panel.open {
+      transform: translateX(0);
+    }
+
+    .modal-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Animated Ink Stroke for XO Marks */
+    .xo-stroke {
+      stroke-dasharray: 140;
+      stroke-dashoffset: 140;
+      animation: xoDraw 0.2s ease-out forwards;
+    }
+    @keyframes xoDraw {
+      to { stroke-dashoffset: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-frame">
+    <div id="notebookShell" class="notebook-shell">
+
+      <!-- Spiral Binding Strip -->
+      <div class="spiral-bar shrink-0" aria-hidden="true">
+        <span class="spiral-ring"></span><span class="spiral-ring"></span><span class="spiral-ring"></span>
+        <span class="spiral-ring"></span><span class="spiral-ring"></span><span class="spiral-ring"></span>
+        <span class="spiral-ring"></span><span class="spiral-ring"></span><span class="spiral-ring"></span>
+      </div>
+
+      <!-- ==================== GLOBAL TOP HEADER ==================== -->
+      <header class="relative z-20 flex items-center justify-between px-3 py-2 shrink-0 border-b border-slate-300/75 bg-[#faf6ee]/95">
+        <div class="flex items-center gap-2 min-w-0">
+          <!-- Back Button (Game Screen) -->
+          <button id="btnHeaderBack" type="button" class="hidden btn-paper w-9 h-9 flex items-center justify-center text-slate-700 font-bold shrink-0" aria-label="Back to Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+
+          <!-- Level 0-50 XP Progress Bar Pill (Home Screen) -->
+          <button id="btnLevelPill" type="button" class="flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-2.5 py-1 shadow-sm hover:border-blue-400 transition-colors text-left">
+            <div id="pillLvlNum" class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-sm">0</div>
+            <div class="min-w-[104px]">
+              <div class="flex items-center justify-between gap-2 text-[10px] font-extrabold text-slate-700 leading-none">
+                <span id="pillLvlLabel">LVL 0</span>
+                <span id="pillXpText" class="text-blue-700">0/150 XP</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+                <div id="pillXpBar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+          </button>
+
+          <!-- Active Match Header Info -->
+          <div id="gameHeaderTitleWrap" class="hidden min-w-0">
+            <div id="gameHeaderTitle" class="font-extrabold text-xs text-slate-900 leading-tight truncate">RANKED WAR</div>
+            <div id="gameHeaderSub" class="text-[10px] font-bold text-slate-500 truncate">LVL 0 AI • 3 MEN • 2 DICE</div>
+          </div>
+        </div>
+
+        <!-- Top-Right ☰ Drawer Button -->
+        <button id="btnOpenDrawer" type="button" class="btn-paper w-9 h-9 flex items-center justify-center text-slate-700 shrink-0" aria-label="Open Settings Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+      </header>
+
+      <!-- ==================== SCREEN 1: CRISP FRONT MENU (ZERO SCROLL) ==================== -->
+      <main id="screenHome" class="relative z-10 flex-1 flex flex-col justify-evenly px-4 py-2 overflow-hidden">
+        <!-- Minimalist Brand Emblem -->
+        <div class="flex flex-col items-center text-center shrink-0">
+          <div class="w-16 h-16 rounded-2xl bg-white border-2 border-slate-300 shadow-sm flex items-center justify-center mb-1.5">
+            <svg width="50" height="50" viewBox="0 0 64 64" fill="none">
+              <path d="M10 14 L24 28 M24 14 L10 28" stroke="#1d4ed8" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="17" cy="46" r="8.5" stroke="#dc2626" stroke-width="4" />
+              <line x1="33" y1="10" x2="33" y2="54" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <!-- Mini Stickman with Gun -->
+              <circle cx="48" cy="17" r="5.5" stroke="#1d4ed8" stroke-width="2.5"/>
+              <line x1="48" y1="22.5" x2="48" y2="38" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="41" y1="29" x2="55" y2="29" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="48" y1="38" x2="42" y2="49" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="48" y1="38" x2="54" y2="49" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h1 class="font-marker text-[#1d4ed8] tracking-wide leading-none" style="font-size: clamp(22px, 6.2vw, 28px);">
+            XO NOTEBOOK WAR
+          </h1>
+        </div>
+
+        <!-- Compact Setup Toggles: 2 MEN | 3 MEN & 2 DICE | 3 DICE -->
+        <div class="flex items-center justify-center gap-2 shrink-0 flex-wrap">
+          <div class="inline-flex items-center gap-1 bg-white border border-slate-300 rounded-full px-2 py-1 shadow-sm">
+            <span class="pl-1 text-[10px] font-extrabold text-slate-500">🧍</span>
+            <div class="grid grid-cols-2 gap-0.5 bg-slate-100 p-0.5 rounded-full">
+              <button id="optMen2" type="button" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold transition-all">2 MEN</button>
+              <button id="optMen3" type="button" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold transition-all">3 MEN</button>
+            </div>
+          </div>
+
+          <div class="inline-flex items-center gap-1 bg-white border border-slate-300 rounded-full px-2 py-1 shadow-sm">
+            <span class="pl-1 text-[10px] font-extrabold text-slate-500">🎲</span>
+            <div class="grid grid-cols-2 gap-0.5 bg-slate-100 p-0.5 rounded-full">
+              <button id="optDice2" type="button" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold transition-all">2 DICE</button>
+              <button id="optDice3" type="button" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold transition-all">3 DICE</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ONLY 3 Mode Buttons: RANKED WAR, ONLINE 1v1, PRACTICE (EASY) -->
+        <div class="flex flex-col gap-2.5 shrink-0">
+          <!-- 1. RANKED WAR -->
+          <button id="btnPlayRanked" type="button" class="btn-primary-blue w-full px-4 py-3 text-left flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-lg leading-none">⚔️</span>
+                <span class="font-extrabold tracking-wide text-base">RANKED WAR</span>
+              </div>
+              <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                <span id="homeRankedBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/20 text-white">LVL 0 ROOKIE</span>
+                <span class="text-[10px] font-bold text-blue-100">+10 XP WIN • +4 XP LOSS</span>
+              </div>
+            </div>
+            <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm font-bold shrink-0">▶</span>
+          </button>
+
+          <!-- 2. ONLINE 1v1 -->
+          <button id="btnOpenOnline" type="button" class="btn-primary-amber w-full px-4 py-3 text-left flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-lg leading-none">🌐</span>
+                <span class="font-extrabold tracking-wide text-base">ONLINE 1v1</span>
+              </div>
+              <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                <span id="onlineStatusPill" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/20 text-white">
+                  <span id="onlineStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-200 animate-pulse"></span>
+                  <span id="onlineStatusText">CONNECTING</span>
+                </span>
+                <span class="text-[10px] font-bold text-amber-50">+15 XP WIN • +6 XP LOSS</span>
+              </div>
+            </div>
+            <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm font-bold shrink-0">▶</span>
+          </button>
+
+          <!-- 3. PRACTICE (EASY) -->
+          <button id="btnPlayPractice" type="button" class="btn-soft-green w-full px-4 py-2.5 text-left flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-base leading-none">🌱</span>
+                <span class="font-extrabold text-sm">PRACTICE (EASY)</span>
+              </div>
+              <span class="text-[10px] font-bold text-emerald-700/90 mt-0.5 block">Friendly Rookie AI • 0 XP</span>
+            </div>
+            <span class="w-7 h-7 rounded-full bg-emerald-600/15 flex items-center justify-center text-xs font-extrabold text-emerald-800 shrink-0">▶</span>
+          </button>
+        </div>
+      </main>
+
+      <!-- ==================== SCREEN 2: GAME ARENA (ZERO SCROLL) ==================== -->
+      <main id="screenGame" class="hidden relative z-10 flex-1 flex flex-col justify-between px-3 py-1.5 overflow-hidden gap-1.5">
+
+        <!-- 1. Notebook Battlefield Strip -->
+        <div class="relative bg-white/92 border border-slate-300 rounded-2xl p-2 shadow-sm shrink-0">
+          <div class="flex items-center justify-between text-[10px] font-extrabold px-1 mb-1">
+            <div class="flex items-center gap-1.5 text-blue-700">
+              <span id="bfLabelX">YOU (X)</span>
+              <span id="bfAliveX" class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">3/3</span>
+            </div>
+            <button id="btnInspectPage" type="button" class="px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 hover:bg-slate-200 font-bold text-[10px]">
+              🔍 Inspect
+            </button>
+            <div class="flex items-center gap-1.5 text-slate-800">
+              <span id="bfAliveO" class="px-1.5 py-0.5 rounded bg-red-100 text-red-700">3/3</span>
+              <span id="bfLabelO">AI (O)</span>
+            </div>
+          </div>
+
+          <div class="relative">
+            <div id="battlefieldRows" class="flex flex-col"></div>
+            <!-- Permanent Curved Ink Shot Lines + Animated Bullet FX -->
+            <svg id="battlefieldSvg" class="absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+            <!-- Comic BANG! / K.O.! Layer -->
+            <div id="battlefieldFxLayer" class="absolute inset-0 pointer-events-none z-30 overflow-visible"></div>
+          </div>
+        </div>
+
+        <!-- 2. Live Contextual Coach Strip -->
+        <div id="coachStrip" class="shrink-0 rounded-xl px-3 py-1.5 border bg-amber-50 border-amber-300 text-amber-950 text-[11px] font-bold flex items-center justify-between gap-2 shadow-sm">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="coachIcon" class="shrink-0">✏️</span>
+            <span id="coachText" class="truncate">Your turn — tap a square!</span>
+          </div>
+          <span id="streakBadge" class="hidden shrink-0 px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[9.5px] font-extrabold">🔥 x2</span>
+        </div>
+
+        <!-- 3. Center Zone: Infinity XO Board OR Inline Dice Panel -->
+        <div class="flex-1 flex items-center justify-center min-h-0 relative">
+          <!-- Fiery Win Streak Floating Banner -->
+          <div id="streakBanner" class="hidden pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1 rounded-full bg-gradient-to-r from-orange-500 to-red-600 text-white font-extrabold text-xs shadow-lg whitespace-nowrap border border-amber-200">
+            🔥 STREAK x2! +1 FREE ROLL!
+          </div>
+
+          <!-- Infinity XO Grid -->
+          <div id="xoBoardWrap" class="w-full max-w-[252px] aspect-square max-h-full flex items-center justify-center">
+            <div id="xoGrid" class="xo-grid w-full h-full"></div>
+          </div>
+
+          <!-- Inline Dice & Wildcard Panel -->
+          <div id="dicePanel" class="hidden w-full max-w-[320px] bg-white border-2 border-slate-300 rounded-2xl p-3 shadow-lg text-center">
+            <div id="diceRollCounter" class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700 mb-0.5">ROLL 1 OF 1</div>
+            <div id="diceOwnerLabel" class="font-marker text-lg text-slate-900 leading-tight mb-1.5">YOUR DICE ROLL!</div>
+
+            <!-- Tactile 3D Dice Row -->
+            <div id="diceVisualRow" class="flex items-center justify-center gap-3 my-2 min-h-[54px]"></div>
+
+            <!-- Math Formula & Outcome -->
+            <div id="diceMathText" class="text-xs font-extrabold text-slate-700 min-h-[18px] mb-2">Tap Roll to build your army!</div>
+
+            <!-- Roll CTA Button -->
+            <button id="btnRollDice" type="button" class="btn-primary-blue w-full py-2.5 font-extrabold text-sm tracking-wide">
+              🎲 ROLL DICE
+            </button>
+
+            <!-- Odd Wildcard Choice Buttons -->
+            <div id="wildcardBox" class="hidden mt-2">
+              <div class="text-[11px] font-extrabold text-amber-700 mb-1.5">⭐ ODD WILDCARD! Pick a soldier:</div>
+              <div id="wildcardBtns" class="grid grid-cols-3 gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Bottom Action Bar (60s Timer, Hint / Room Code, Restart) -->
+        <div class="shrink-0 flex items-center justify-between gap-2 pt-1 border-t border-slate-300/75">
+          <!-- 60s Move / AFK Timer -->
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 shadow-sm">
+            <span class="text-xs">⏱</span>
+            <span id="timerDisplay" class="font-mono font-extrabold text-xs text-slate-800">01:00</span>
+          </div>
+
+          <!-- Solo Hint Button (with 10s Idle TRY HINT Callout) -->
+          <div id="hintBtnWrap" class="relative">
+            <span id="idleHintTag" class="hidden absolute -top-3.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[8.5px] font-black whitespace-nowrap shadow">TRY HINT</span>
+            <button id="btnHint" type="button" class="btn-paper px-3 py-1.5 text-xs font-extrabold text-slate-800 flex items-center gap-1">
+              <span>💡</span><span id="btnHintLabel">Hint (1)</span>
+            </button>
+          </div>
+
+          <!-- Online Room Code Pill -->
+          <div id="onlineRoomPill" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-extrabold text-amber-900">
+            Room: <span id="activeRoomCode" class="font-mono">----</span>
+          </div>
+
+          <!-- Restart (Solo) / Leave (Online) -->
+          <button id="btnRestartGame" type="button" class="btn-paper px-3 py-1.5 text-xs font-extrabold text-slate-700">
+            ↻ Restart
+          </button>
+          <button id="btnOnlineForfeit" type="button" class="hidden btn-paper px-3 py-1.5 text-xs font-extrabold text-red-600 border-red-200">
+            ⚑ Leave
+          </button>
+        </div>
+      </main>
+
+      <!-- ==================== TOP-RIGHT ☰ SETTINGS DRAWER ==================== -->
+      <div id="drawerBackdrop" class="hidden absolute inset-0 z-40 bg-slate-900/50 backdrop-blur-[2px]"></div>
+      <aside id="drawerPanel" class="drawer-panel absolute top-0 right-0 bottom-0 w-[280px] max-w-[85%] z-50 bg-[#faf6ee] border-l-2 border-slate-300 shadow-2xl flex flex-col justify-between p-4">
+        <div class="flex flex-col gap-3 overflow-y-auto">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-300">
+            <span class="font-marker text-lg text-blue-700">SETTINGS</span>
+            <button id="btnCloseDrawer" type="button" class="btn-paper w-8 h-8 flex items-center justify-center font-extrabold text-slate-600">✕</button>
+          </div>
+
+          <!-- Independent Peaceful Music -->
+          <div class="bg-white border border-slate-200 rounded-xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-slate-800">🎵 Peaceful Music</span>
+              <button id="toggleMusic" type="button" class="toggle-pill on" aria-label="Toggle Peaceful Music"><span class="toggle-dot"></span></button>
+            </div>
+            <input id="sliderMusicVol" type="range" min="0" max="100" value="55" class="w-full accent-blue-600 h-1.5" />
+          </div>
+
+          <!-- Independent Gameplay SFX -->
+          <div class="bg-white border border-slate-200 rounded-xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-slate-800">🔊 Gameplay SFX</span>
+              <button id="toggleSfx" type="button" class="toggle-pill on" aria-label="Toggle Gameplay SFX"><span class="toggle-dot"></span></button>
+            </div>
+            <input id="sliderSfxVol" type="range" min="0" max="100" value="80" class="w-full accent-blue-600 h-1.5" />
+          </div>
+
+          <!-- Vibration Toggle -->
+          <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-800">📳 Vibration</span>
+            <button id="toggleVib" type="button" class="toggle-pill on" aria-label="Toggle Vibration"><span class="toggle-dot"></span></button>
+          </div>
+
+          <!-- Rules Button -->
+          <button id="btnDrawerRules" type="button" class="btn-paper w-full py-2.5 px-3 text-left text-xs font-extrabold text-slate-800 flex items-center justify-between">
+            <span>📖 Game Rules</span><span>→</span>
+          </button>
+
+          <!-- About Card -->
+          <div class="bg-white/85 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 leading-relaxed">
+            <div class="font-extrabold text-slate-800 mb-0.5">ℹ️ About XO Notebook War</div>
+            Classic 90s school-bench stickman wars fused with zero-draw Infinity XO, progressive Level 0–50 Ranked AI, Live Firebase Online 1v1, and copyright-free procedural lo-fi audio.
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-300 text-center">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-extrabold">Version 2.2.0 • Live Online</span>
+        </div>
+      </aside>
+
+      <!-- ==================== MODAL: 3-TAB RULES ==================== -->
+      <div id="modalRules" class="hidden absolute inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="w-full max-w-[360px] max-h-[85%] bg-[#faf6ee] border-2 border-slate-300 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-3 border-b border-slate-300 bg-white">
+            <span class="font-marker text-lg text-blue-700">📖 GAME RULES</span>
+            <button id="btnCloseRules" type="button" class="btn-paper w-8 h-8 font-bold text-slate-600">✕</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1 p-2 bg-slate-100 border-b border-slate-200">
+            <button id="ruleTab0" type="button" class="py-1.5 rounded-lg text-[10.5px] font-extrabold bg-blue-600 text-white">1. Infinity XO</button>
+            <button id="ruleTab1" type="button" class="py-1.5 rounded-lg text-[10.5px] font-extrabold text-slate-600">2. Dice &amp; Streak</button>
+            <button id="ruleTab2" type="button" class="py-1.5 rounded-lg text-[10.5px] font-extrabold text-slate-600">3. Soldiers</button>
+          </div>
+          <div class="p-4 text-xs text-slate-700 leading-relaxed modal-scroll space-y-2.5">
+            <div id="rulePanel0" class="space-y-2">
+              <div class="p-3 rounded-xl bg-white border border-slate-200">
+                <div class="font-extrabold text-blue-800 mb-1">∞ Max 3 Marks (Zero Draws)</div>
+                Each player holds at most <b>3 marks</b> on the 3×3 grid. Placing a 4th mark vanishes your oldest mark (pulsing <b>NEXT OUT</b>) before checking for a win.
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-slate-200">
+                <div class="font-extrabold text-amber-800 mb-1">⏱ 60s Turn Clock &amp; Hints</div>
+                Every turn has a 60-second clock. In Solo AI modes you get <b>1 Free Hint</b> per match (plus extra hints via Rewarded Ad). In Online 1v1, letting 60s expire awards the match to the waiting opponent.
+              </div>
+            </div>
+            <div id="rulePanel1" class="hidden space-y-2">
+              <div class="p-3 rounded-xl bg-white border border-slate-200">
+                <div class="font-extrabold text-blue-800 mb-1">🎲 Option B Dice (Last Digit)</div>
+                Win XO to roll 2 or 3 dice (1–6), sum them, and use the <b>last digit</b>:
+                <ul class="list-disc pl-4 mt-1 space-y-1">
+                  <li><b>3 MEN (1, 3, 5):</b> 1, 3, 5 build that slot; <b>7 or 9</b> = Odd Wildcard!</li>
+                  <li><b>2 MEN (1, 3):</b> 1 or 3 build that slot; <b>5, 7, 9</b> = Odd Wildcard!</li>
+                  <li><b>Even (0, 2, 4, 6, 8):</b> No Game (Miss).</li>
+                </ul>
+              </div>
+              <div class="p-3 rounded-xl bg-orange-50 border border-orange-200">
+                <div class="font-extrabold text-orange-800 mb-1">🔥 Continuous Win Streak</div>
+                Win 2+ XO rounds in a row to earn <b>+1 FREE Bonus Dice Roll</b> automatically. Zero ads on dice!
+              </div>
+            </div>
+            <div id="rulePanel2" class="hidden space-y-2">
+              <div class="p-3 rounded-xl bg-white border border-slate-200">
+                <div class="font-extrabold text-blue-800 mb-1">✏️ 7-Step Build Order</div>
+                <b>1. Head → 2. Body → 3. Face → 4. Gun → 5. Bullet 1 → 6. Bullet 2 → 7. Bullet 3 (ARMED!)</b>
+              </div>
+              <div class="p-3 rounded-xl bg-red-50 border border-red-200">
+                <div class="font-extrabold text-red-700 mb-1">🔫 Attack &amp; Win</div>
+                At 3/3 bullets, tap <b>ANY alive enemy soldier</b> to fire across the page and eliminate them permanently. Eliminate all enemy soldiers to win the war!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL: LEVEL 0-50 & RANK LADDER ==================== -->
+      <div id="modalLadder" class="hidden absolute inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="w-full max-w-[360px] max-h-[85%] bg-[#faf6ee] border-2 border-slate-300 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-3 border-b border-slate-300 bg-white">
+            <span class="font-marker text-lg text-blue-700">🏆 RANK LADDER</span>
+            <button id="btnCloseLadder" type="button" class="btn-paper w-8 h-8 font-bold text-slate-600">✕</button>
+          </div>
+          <div class="p-4 modal-scroll space-y-3">
+            <div class="bg-white border border-blue-200 rounded-xl p-3 text-center">
+              <div id="ladderRankTitle" class="font-extrabold text-base text-blue-800">Notebook Rookie</div>
+              <div id="ladderLvlSub" class="text-xs font-bold text-slate-500 mt-0.5">Level 0 • 0 / 150 XP</div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mt-2">
+                <div id="ladderXpBar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all" style="width: 0%;"></div>
+              </div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-3 text-[11px] space-y-1.5">
+              <div class="font-extrabold text-slate-800 mb-1">XP Rewards</div>
+              <div class="flex justify-between"><span>⚔️ Ranked War</span><span class="font-bold text-blue-700">+10 Win / +4 Loss</span></div>
+              <div class="flex justify-between"><span>🌐 Online 1v1</span><span class="font-bold text-amber-700">+15 Win / +6 Loss</span></div>
+              <div class="flex justify-between"><span>🌱 Practice (Easy)</span><span class="font-bold text-slate-500">0 XP</span></div>
+            </div>
+            <div id="ladderMilestones" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL: LIVE FIREBASE ONLINE 1v1 LOBBY ==================== -->
+      <div id="modalOnline" class="hidden absolute inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="w-full max-w-[355px] bg-[#faf6ee] border-2 border-slate-300 rounded-2xl shadow-2xl p-4">
+          <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-300">
+            <span class="font-marker text-lg text-amber-700">🌐 ONLINE 1v1</span>
+            <button id="btnCloseOnline" type="button" class="btn-paper w-8 h-8 font-bold text-slate-600">✕</button>
+          </div>
+
+          <!-- Live Status / Error Banner -->
+          <div id="onlineLobbyBanner" class="text-[11px] font-bold px-3 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 mb-3">
+            Connecting to Firebase Online Arena...
+          </div>
+
+          <!-- Create / Join View -->
+          <div id="onlineChoices" class="space-y-3">
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-600">
+              <span>Host Match Setup:</span>
+              <span id="lobbySetupPreview" class="font-extrabold text-blue-700">3 MEN • 2 DICE</span>
+            </div>
+
+            <button id="btnCreateRoom" type="button" class="btn-primary-blue w-full py-2.5 text-xs font-extrabold">
+              + CREATE 4-DIGIT ROOM
+            </button>
+
+            <div class="relative flex items-center py-0.5">
+              <div class="flex-grow border-t border-slate-300"></div>
+              <span class="mx-2 text-[10px] font-extrabold text-slate-400">OR JOIN FRIEND</span>
+              <div class="flex-grow border-t border-slate-300"></div>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="inputRoomCode" type="text" inputmode="numeric" maxlength="4" placeholder="4-digit code" class="flex-1 bg-white border-2 border-slate-300 focus:border-amber-500 outline-none rounded-xl px-3 py-2 text-center font-mono font-extrabold text-base tracking-[0.2em]" />
+              <button id="btnJoinRoom" type="button" class="btn-primary-amber px-4 py-2 text-xs font-extrabold">JOIN</button>
+            </div>
+          </div>
+
+          <!-- Host Waiting Room View -->
+          <div id="onlineWaiting" class="hidden text-center py-1 space-y-2.5">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-extrabold">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+              <span>Live • Waiting for opponent...</span>
+            </div>
+
+            <div>
+              <span id="waitingSetupBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-extrabold mb-1.5">3 MEN • 2 DICE</span>
+              <div id="createdCodeText" class="font-mono font-black text-4xl tracking-[0.26em] text-blue-700 bg-white py-2.5 rounded-xl border-2 border-dashed border-blue-400 shadow-inner">0000</div>
+            </div>
+
+            <!-- Copy & Share Buttons -->
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnCopyRoomCode" type="button" class="btn-paper py-2 text-xs font-extrabold text-slate-800">📋 Copy Code</button>
+              <button id="btnShareRoomCode" type="button" class="btn-primary-blue py-2 text-xs font-extrabold">📤 Share</button>
+            </div>
+
+            <button id="btnCancelWait" type="button" class="btn-paper w-full py-2 text-xs font-extrabold text-red-600 border-red-200">
+              ✕ Cancel Room
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL: CONFIRM ONLINE FORFEIT ==================== -->
+      <div id="modalForfeit" class="hidden absolute inset-0 z-50 bg-slate-900/65 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="w-full max-w-[320px] bg-[#faf6ee] border-2 border-slate-300 rounded-2xl shadow-2xl p-4 text-center">
+          <div class="text-2xl mb-1">⚑</div>
+          <h3 class="font-extrabold text-base text-slate-900">Leave Online Match?</h3>
+          <p class="text-xs text-slate-600 mt-1 mb-4 leading-relaxed">
+            Leaving now counts as a <b>Forfeit</b>. Your opponent will win immediately (+15 XP), and you will earn +6 XP.
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnStayMatch" type="button" class="btn-paper py-2.5 text-xs font-extrabold text-slate-800">Stay</button>
+            <button id="btnConfirmForfeit" type="button" class="bg-red-600 text-white rounded-xl py-2.5 text-xs font-extrabold shadow">Forfeit &amp; Leave</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL: FULL-PAGE INSPECT ==================== -->
+      <div id="modalInspect" class="hidden absolute inset-0 z-50 bg-slate-900/65 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="w-full max-w-[385px] bg-[#faf6ee] border-2 border-slate-300 rounded-2xl shadow-2xl p-4">
+          <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-300">
+            <span class="font-marker text-lg text-blue-700">📓 BATTLEFIELD</span>
+            <button id="btnCloseInspect" type="button" class="btn-paper w-8 h-8 font-bold text-slate-600">✕</button>
+          </div>
+          <div class="relative bg-white border border-slate-300 rounded-xl p-2.5">
+            <div id="inspectRows" class="flex flex-col"></div>
+            <svg id="inspectSvg" class="absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL: PLAY-STORE-READY REWARDED HINT AD PREVIEW ==================== -->
+      <div id="modalAd" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-[320px] bg-slate-900 border border-amber-400/50 rounded-2xl p-5 text-center text-white shadow-2xl">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 mb-1">REWARDED HINT AD</div>
+          <div class="text-base font-extrabold mb-2">Unlocking +1 Tactical Hint</div>
+          <div id="adCountdown" class="font-mono text-4xl font-black text-amber-300 my-3">3</div>
+          <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+            <div id="adProgressBar" class="h-full bg-amber-400 transition-all duration-1000" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL: MATCH RESULT ==================== -->
+      <div id="modalResult" class="hidden absolute inset-0 z-50 bg-slate-900/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="w-full max-w-[340px] bg-[#faf6ee] border-2 border-slate-300 rounded-2xl shadow-2xl p-5 text-center">
+          <div id="resBadge" class="inline-block px-3 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-extrabold uppercase mb-1">MATCH COMPLETE</div>
+          <h2 id="resTitle" class="font-marker text-3xl text-blue-700 leading-tight">VICTORY!</h2>
+          <p id="resSub" class="text-xs font-semibold text-slate-600 mt-1 mb-3">All enemy soldiers eliminated!</p>
+
+          <div id="resLevelUpBanner" class="hidden mb-3 px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-400 text-amber-900 text-xs font-extrabold">
+            🎉 LEVEL UP!
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mb-3">
+            <div class="bg-white border border-slate-200 rounded-xl p-2">
+              <div class="text-[9px] font-bold text-slate-500 uppercase">XO Wins</div>
+              <div id="resXoWins" class="font-extrabold text-sm text-slate-800">0</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-2">
+              <div class="text-[9px] font-bold text-slate-500 uppercase">Best Streak</div>
+              <div id="resBestStreak" class="font-extrabold text-sm text-orange-600">0</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-2">
+              <div class="text-[9px] font-bold text-slate-500 uppercase">XP Gained</div>
+              <div id="resXpGain" class="font-extrabold text-sm text-blue-700">+10</div>
+            </div>
+          </div>
+
+          <!-- Animated XP Bar -->
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 mb-4 text-left">
+            <div class="flex justify-between text-[10px] font-extrabold text-slate-700 mb-1">
+              <span id="resLvlLabel">LVL 0</span>
+              <span id="resXpLabel" class="text-blue-700">10 / 150 XP</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="resXpBar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-700" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btnResMenu" type="button" class="btn-paper py-2.5 text-xs font-extrabold text-slate-700">☰ MENU</button>
+            <button id="btnResAgain" type="button" class="btn-primary-blue py-2.5 text-xs font-extrabold">↻ PLAY AGAIN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toastBox" class="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
+        <div id="toastMsg" class="px-3.5 py-1.5 rounded-full bg-slate-900/92 text-white text-[11px] font-bold shadow-lg whitespace-nowrap"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       XO NOTEBOOK WAR v2.2.0 — LIVE FIREBASE 13.4.0 MODULE ENGINE
+       ========================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      runTransaction,
+      serverTimestamp,
+      Timestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    // ---------------- LIVE FIREBASE PROJECT CONFIG ----------------
+    const firebaseConfig = {
+      apiKey: "AIzaSyDmbjGPrZckXR5mkKVxsSVGIJf67KvOAjs",
+      authDomain: "xo-notebook-war.firebaseapp.com",
+      projectId: "xo-notebook-war",
+      storageBucket: "xo-notebook-war.firebasestorage.app",
+      messagingSenderId: "691668679606",
+      appId: "1:691668679606:web:3a7ca534e48333c93a1f17",
+      measurementId: "G-YFE2LHPBPT"
+    };
+
+    // ---------------- CONSTANTS & SAFE DOM HELPERS ----------------
+    const $ = (id) => document.getElementById(id);
+    const on = (id, ev, fn) => {
+      const el = $(id);
+      if (el) el.addEventListener(ev, fn);
+    };
+
+    const STEP_LABELS = ['Empty', 'Head', 'Body', 'Face', 'Gun', '1/3 •', '2/3 ••', 'ARMED!'];
+    const XO_LINES = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+    const STORAGE_KEY = 'xo_notebook_war_v220_profile';
+    const MAX_LEVEL = 50;
+    const MOVE_TIME_SEC = 60;
+    const IDLE_HINT_MS = 10000;
+
+    // ---------------- PROFILE & LEVEL 0-50 XP SYSTEM ----------------
+    let profile = {
+      level: 0,
+      xp: 0,
+      menCount: 3,   // 2 or 3
+      diceCount: 2,  // 2 or 3
+      musicOn: true,
+      musicVol: 55,
+      sfxOn: true,
+      sfxVol: 80,
+      vibOn: true
+    };
+
+    function xpNeededForLevel(lvl) {
+      if (lvl >= MAX_LEVEL) return 0;
+      if (lvl === 0) return 150;
+      return 210 + (lvl - 1) * 10; // 1->2: 210, 2->3: 220 ... up to 50
+    }
+
+    function getRankTitle(lvl) {
+      if (lvl >= 50) return 'Grandmaster 50';
+      if (lvl >= 35) return 'Paper Warlord';
+      if (lvl >= 20) return 'Ink Commander';
+      if (lvl >= 10) return 'Bench Captain';
+      return 'Notebook Rookie';
+    }
+
+    function loadProfile() {
+      try {
+        // Carry over previous v2.1.1 save if v2.2.0 doesn't exist yet
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('xo_notebook_war_v211_profile');
+        if (raw) {
+          const p = JSON.parse(raw);
+          profile = {
+            ...profile,
+            ...p,
+            level: Math.max(0, Math.min(MAX_LEVEL, Number(p.level) || 0)),
+            xp: Math.max(0, Number(p.xp) || 0),
+            menCount: (p.menCount === 2 || p.soldierCount === 2) ? 2 : 3,
+            diceCount: p.diceCount === 3 ? 3 : 2
+          };
+        }
+      } catch (e) {}
+    }
+
+    function saveProfile() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+      } catch (e) {}
+    }
+
+    function awardXP(amount) {
+      let leveledUp = false;
+      if (amount > 0 && profile.level < MAX_LEVEL) {
+        profile.xp += amount;
+        while (profile.level < MAX_LEVEL) {
+          const need = xpNeededForLevel(profile.level);
+          if (profile.xp >= need) {
+            profile.xp -= need;
+            profile.level++;
+            leveledUp = true;
+          } else {
+            break;
+          }
+        }
+        if (profile.level >= MAX_LEVEL) profile.xp = 0;
+        saveProfile();
+      }
+      updateLevelUI();
+      return { leveledUp, newLevel: profile.level };
+    }
+
+    function vibrate(pattern) {
+      if (!profile.vibOn) return;
+      try {
+        if (navigator && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
+    // ---------------- DUAL-BUS PROCEDURAL AUDIO ENGINE ----------------
+    const AudioEngine = {
+      ctx: null,
+      musicGain: null,
+      sfxGain: null,
+      musicTimer: null,
+      musicStep: 0,
+      started: false,
+      pausedByVisibility: false,
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            this.ctx = new Ctx();
+            this.musicGain = this.ctx.createGain();
+            this.sfxGain = this.ctx.createGain();
+            this.musicGain.connect(this.ctx.destination);
+            this.sfxGain.connect(this.ctx.destination);
+            this.applyVolumes();
+          }
+          if (this.ctx && this.ctx.state === 'suspended' && !document.hidden) {
+            this.ctx.resume().catch(() => {});
+          }
+          if (!this.started) {
+            this.started = true;
+            this.startMusicLoop();
+          }
+        } catch (e) {}
+      },
+
+      handleVisibility() {
+        try {
+          if (!this.ctx) return;
+          if (document.hidden) {
+            this.pausedByVisibility = true;
+            if (this.ctx.state === 'running') {
+              this.ctx.suspend().catch(() => {});
+            }
+          } else if (this.pausedByVisibility) {
+            this.pausedByVisibility = false;
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+          }
+        } catch (e) {}
+      },
+
+      applyVolumes() {
+        try {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const mVol = profile.musicOn ? (profile.musicVol / 100) * 0.16 : 0;
+          const sVol = profile.sfxOn ? (profile.sfxVol / 100) * 0.36 : 0;
+          if (this.musicGain) this.musicGain.gain.setTargetAtTime(mVol, now, 0.05);
+          if (this.sfxGain) this.sfxGain.gain.setTargetAtTime(sVol, now, 0.02);
+        } catch (e) {}
+      },
+
+      startMusicLoop() {
+        if (this.musicTimer) return;
+        // Original copyright-free peaceful pentatonic lo-fi kalimba + warm pad
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 246.94, 293.66, 392.00]  // G6
+        ];
+        const melody = [523.25, 659.25, 587.33, 493.88, 440.00, 523.25, 392.00, 440.00];
+
+        this.musicTimer = setInterval(() => {
+          if (document.hidden || !profile.musicOn || !this.ctx || this.ctx.state !== 'running') return;
+          try {
+            const now = this.ctx.currentTime;
+            const bar = Math.floor(this.musicStep / 4) % chords.length;
+            const beat = this.musicStep % 4;
+
+            // Warm soft pad on beat 0
+            if (beat === 0) {
+              chords[bar].forEach((freq) => {
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq * 0.5, now);
+                g.gain.setValueAtTime(0.0001, now);
+                g.gain.linearRampToValueAtTime(0.17, now + 0.45);
+                g.gain.exponentialRampToValueAtTime(0.0001, now + 2.35);
+                osc.connect(g);
+                g.connect(this.musicGain);
+                osc.start(now);
+                osc.stop(now + 2.4);
+              });
+            }
+
+            // Soft kalimba pluck
+            const note = melody[this.musicStep % melody.length];
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(note, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.26, now + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
+            osc.connect(g);
+            g.connect(this.musicGain);
+            osc.start(now);
+            osc.stop(now + 0.62);
+
+            this.musicStep++;
+          } catch (e) {}
+        }, 640);
+      },
+
+      sfxTone(f1, f2, dur, type = 'triangle', vol = 0.5, delay = 0) {
+        if (!profile.sfxOn) return;
+        try {
+          this.init();
+          if (!this.ctx || !this.sfxGain) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f1, now);
+          if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(30, f2), now + dur);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(g);
+          g.connect(this.sfxGain);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (e) {}
+      },
+
+      click() { this.sfxTone(540, 720, 0.05, 'triangle', 0.34); },
+      penX() { this.sfxTone(480, 790, 0.09, 'sine', 0.44); },
+      penO() { this.sfxTone(360, 230, 0.09, 'triangle', 0.44); },
+      scribble() {
+        this.sfxTone(620, 410, 0.1, 'sawtooth', 0.16, 0);
+        this.sfxTone(500, 680, 0.08, 'triangle', 0.2, 0.07);
+      },
+      dice() {
+        this.sfxTone(320, 500, 0.05, 'square', 0.2, 0);
+        this.sfxTone(440, 270, 0.05, 'square', 0.2, 0.06);
+        this.sfxTone(380, 560, 0.05, 'square', 0.18, 0.12);
+      },
+      streak() {
+        [523, 659, 784, 1046].forEach((f, i) => this.sfxTone(f, f * 1.01, 0.16, 'triangle', 0.46, i * 0.06));
+      },
+      bang() {
+        this.sfxTone(940, 85, 0.19, 'sawtooth', 0.72);
+        this.sfxTone(190, 48, 0.24, 'square', 0.62, 0.04);
+      },
+      ko() {
+        this.sfxTone(165, 42, 0.3, 'sawtooth', 0.66);
+      },
+      win() {
+        [523, 659, 784, 1046].forEach((f, i) => this.sfxTone(f, f * 1.01, 0.24, 'triangle', 0.5, i * 0.08));
+      },
+      lose() {
+        [392, 349, 293, 220].forEach((f, i) => this.sfxTone(f, f * 0.94, 0.22, 'sawtooth', 0.32, i * 0.09));
+      }
+    };
+
+    // ---------------- LIVE FIREBASE 13.4.0 STATE ----------------
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let fbUid = null;
+    let fbReady = false;
+
+    let onlineRoomCode = null;
+    let onlineRole = null; // 'X' (Host) | 'O' (Guest)
+    let onlineUnsub = null;
+    let onlineBusy = false; // Duplicate tap lock during Firestore writes
+    let lastAnimatedShotSeq = 0;
+    let lastAnimatedDiceSeq = 0;
+    let dicePresentationActive = false;
+    let dicePresentationTimer = null;
+    let shotAnimationActive = false;
+
+    function setOnlineBadge(state, label) {
+      const dot = $('onlineStatusDot');
+      const txt = $('onlineStatusText');
+      const pill = $('onlineStatusPill');
+      if (!dot || !txt || !pill) return;
+      txt.textContent = label;
+      if (state === 'live') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        pill.className = 'inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-600/90 text-white shadow-sm';
+      } else if (state === 'offline') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-red-300';
+        pill.className = 'inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/30 text-amber-100';
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-200 animate-pulse';
+        pill.className = 'inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/20 text-white';
+      }
+    }
+
+    function setLobbyBanner(text, tone = 'neutral') {
+      const el = $('onlineLobbyBanner');
+      if (!el) return;
+      el.textContent = text;
+      const styles = {
+        neutral: 'bg-slate-100 text-slate-700 border-slate-200',
+        ok: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        warn: 'bg-amber-50 text-amber-900 border-amber-200',
+        err: 'bg-red-50 text-red-700 border-red-200'
+      };
+      el.className = `text-[11px] font-bold px-3 py-2 rounded-xl border mb-3 ${styles[tone] || styles.neutral}`;
+    }
+
+    async function initFirebase() {
+      try {
+        fbApp = initializeApp(firebaseConfig);
+        // Guard Analytics cleanly (safe for adblockers/Brave/file origins)
+        isSupported().then((ok) => {
+          if (ok) getAnalytics(fbApp);
+        }).catch(() => {});
+
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+
+        // Pre-authenticate anonymously so Online badge turns green immediately
+        await ensureOnlineAuth();
+        fbReady = true;
+        setOnlineBadge('live', 'LIVE');
+        setLobbyBanner('✅ Live Firebase connected! Create a room or join a friend.', 'ok');
+      } catch (err) {
+        fbReady = false;
+        setOnlineBadge('offline', 'OFFLINE');
+        setLobbyBanner(friendlyFirebaseError(err), 'warn');
+      }
+    }
+
+    async function ensureOnlineAuth() {
+      if (!fbAuth) throw new Error('offline');
+      if (fbAuth.currentUser) {
+        fbUid = fbAuth.currentUser.uid;
+        return fbUid;
+      }
+      const cred = await signInAnonymously(fbAuth);
+      fbUid = cred.user.uid;
+      return fbUid;
+    }
+
+    function friendlyFirebaseError(err) {
+      const code = (err && err.code) ? String(err.code) : '';
+      const msg = (err && err.message) ? String(err.message) : '';
+      if (!navigator.onLine || code.includes('network') || code.includes('unavailable')) {
+        return '⚠️ Offline — check your internet. Ranked War & Practice still work offline!';
+      }
+      if (code.includes('permission-denied')) {
+        return '🔒 Firestore permission denied. Verify Anonymous Sign-In & Rules in Firebase Console.';
+      }
+      if (code.includes('auth/operation-not-allowed')) {
+        return '🔒 Anonymous Sign-In is disabled in Firebase Authentication.';
+      }
+      if (msg === 'ROOM_NOT_FOUND') return '❌ Room not found. Double-check the 4-digit code.';
+      if (msg === 'ROOM_FULL') return '⚠️ That room is already full or finished.';
+      if (msg === 'OWN_ROOM') return '⚠️ You cannot join your own room on the same device.';
+      return '⚠️ Could not reach Online Server. Ranked War & Practice work 100% offline!';
+    }
+
+    function roomDocRef(code) {
+      return doc(fbDb, 'rooms', String(code));
+    }
+
+    function detachOnlineListener() {
+      if (onlineUnsub) {
+        try { onlineUnsub(); } catch (e) {}
+        onlineUnsub = null;
+      }
+    }
+
+    // ---------------- CORE UNIFIED GAME STATE ----------------
+    function createSoldiersMap(menCount) {
+      const slots = menCount === 2 ? [1, 3] : [1, 3, 5];
+      const m = { X: {}, O: {} };
+      slots.forEach((s) => {
+        m.X[s] = { parts: 0, dead: false };
+        m.O[s] = { parts: 0, dead: false };
+      });
+      return m;
+    }
+
+    let game = {
+      token: 0,
+      mode: 'ranked', // 'ranked' | 'practice' | 'online'
+      menCount: 3,
+      diceCount: 2,
+      phase: 'xo',    // 'xo' | 'dice' | 'wildcard' | 'attack' | 'gameover'
+      turn: 'X',
+      xoStarter: 'X',
+      activeActor: 'X',
+      board: Array(9).fill(''),
+      xQueue: [],
+      oQueue: [],
+      winLine: null,
+      hintCell: -1,
+      freeHints: 1,
+      idleTimer: null,
+      streaks: { X: 0, O: 0 },
+      rollsTotal: 0,
+      rollsLeft: 0,
+      soldiers: createSoldiersMap(3),
+      lastDice: null,
+      shots: [],
+      attackSlot: null,
+      winner: null,
+      winReason: '',
+      xpAwarded: false,
+      stats: { xoWinsX: 0, bestStreakX: 0 },
+      lastMoveAt: Date.now(),
+      clockInterval: null,
+      timeLeft: MOVE_TIME_SEC
+    };
+
+    function activeSlots() {
+      return game.menCount === 2 ? [1, 3] : [1, 3, 5];
+    }
+
+    function isSolo() {
+      return game.mode === 'ranked' || game.mode === 'practice';
+    }
+
+    function mySide() {
+      return game.mode === 'online' ? onlineRole : 'X';
+    }
+
+    function enemyOf(side) {
+      return side === 'X' ? 'O' : 'X';
+    }
+
+    function canIControl(side) {
+      if (onlineBusy || dicePresentationActive || shotAnimationActive) return false;
+      if (isSolo()) return side === 'X';
+      if (game.mode === 'online') return side === onlineRole;
+      return false;
+    }
+
+    // ---------------- TOAST & CLIPBOARD ----------------
+    let toastTimeout = null;
+    function showToast(text) {
+      const box = $('toastBox');
+      const msg = $('toastMsg');
+      if (!box || !msg) return;
+      msg.textContent = text;
+      box.style.opacity = '1';
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { box.style.opacity = '0'; }, 2100);
+    }
+
+    function copyTextSafe(text) {
+      // Uses execCommand fallback reliably inside iFrames + modern clipboard when available
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) return true;
+      } catch (e) {}
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    // ---------------- LEVEL BAR & HOME UI ----------------
+    function updateLevelUI() {
+      const lvl = profile.level;
+      const need = xpNeededForLevel(lvl);
+      const pct = lvl >= MAX_LEVEL ? 100 : Math.min(100, Math.round((profile.xp / need) * 100));
+
+      if ($('pillLvlNum')) $('pillLvlNum').textContent = lvl;
+      if ($('pillLvlLabel')) $('pillLvlLabel').textContent = `LVL ${lvl}`;
+      if ($('pillXpText')) $('pillXpText').textContent = lvl >= MAX_LEVEL ? 'MAX' : `${profile.xp}/${need} XP`;
+      if ($('pillXpBar')) $('pillXpBar').style.width = `${pct}%`;
+      if ($('homeRankedBadge')) $('homeRankedBadge').textContent = `LVL ${lvl} ${getRankTitle(lvl).toUpperCase()}`;
+    }
+
+    function renderHomeToggles() {
+      const onCls = 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold transition-all bg-blue-600 text-white shadow-sm';
+      const offCls = 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold transition-all text-slate-600';
+      if ($('optMen2')) $('optMen2').className = profile.menCount === 2 ? onCls : offCls;
+      if ($('optMen3')) $('optMen3').className = profile.menCount === 3 ? onCls : offCls;
+      if ($('optDice2')) $('optDice2').className = profile.diceCount === 2 ? onCls : offCls;
+      if ($('optDice3')) $('optDice3').className = profile.diceCount === 3 ? onCls : offCls;
+      if ($('lobbySetupPreview')) $('lobbySetupPreview').textContent = `${profile.menCount} MEN • ${profile.diceCount} DICE`;
+    }
+
+    function showScreen(name) {
+      $('screenHome').classList.toggle('hidden', name !== 'home');
+      $('screenGame').classList.toggle('hidden', name !== 'game');
+      $('btnHeaderBack').classList.toggle('hidden', name !== 'game');
+      $('btnLevelPill').classList.toggle('hidden', name === 'game');
+      $('gameHeaderTitleWrap').classList.toggle('hidden', name !== 'game');
+      if (name === 'home') {
+        stopClock();
+        clearIdleHint();
+        clearTimeout(dicePresentationTimer);
+        dicePresentationActive = false;
+        shotAnimationActive = false;
+        updateLevelUI();
+        renderHomeToggles();
+      }
+    }
+
+    // ---------------- 60s TURN CLOCK & 10s IDLE HINT ----------------
+    function stopClock() {
+      if (game.clockInterval) {
+        clearInterval(game.clockInterval);
+        game.clockInterval = null;
+      }
+    }
+
+    function clearIdleHint() {
+      if (game.idleTimer) {
+        clearTimeout(game.idleTimer);
+        game.idleTimer = null;
+      }
+      if ($('btnHint')) $('btnHint').classList.remove('hint-idle-glow');
+      if ($('idleHintTag')) $('idleHintTag').classList.add('hidden');
+    }
+
+    function armIdleHint() {
+      clearIdleHint();
+      if (!isSolo() || game.phase !== 'xo' || game.turn !== 'X') return;
+      const tok = game.token;
+      game.idleTimer = setTimeout(() => {
+        if (game.token !== tok || game.phase !== 'xo' || game.turn !== 'X') return;
+        $('btnHint').classList.add('hint-idle-glow');
+        $('idleHintTag').classList.remove('hidden');
+        setCoach('💡', 'Need a tip? Tap the glowing Hint button!');
+      }, IDLE_HINT_MS);
+    }
+
+    function startClock() {
+      stopClock();
+      const tok = game.token;
+      renderClock();
+      game.clockInterval = setInterval(() => {
+        if (game.token !== tok || game.phase === 'gameover') {
+          stopClock();
+          return;
+        }
+        const elapsed = Math.floor((Date.now() - game.lastMoveAt) / 1000);
+        game.timeLeft = Math.max(0, MOVE_TIME_SEC - elapsed);
+        renderClock();
+
+        if (game.timeLeft <= 0) {
+          handleTurnTimeout();
+        }
+      }, 500);
+    }
+
+    function renderClock() {
+      const el = $('timerDisplay');
+      if (!el) return;
+      const m = String(Math.floor(game.timeLeft / 60)).padStart(2, '0');
+      const s = String(game.timeLeft % 60).padStart(2, '0');
+      el.textContent = `${m}:${s}`;
+      el.className = game.timeLeft <= 10
+        ? 'font-mono font-extrabold text-xs text-red-600 animate-pulse'
+        : 'font-mono font-extrabold text-xs text-slate-800';
+    }
+
+    async function handleTurnTimeout() {
+      if (game.phase === 'gameover' || onlineBusy) return;
+
+      if (isSolo()) {
+        if (game.phase === 'xo' && game.turn === 'X') {
+          const empties = [];
+          game.board.forEach((v, i) => { if (!v) empties.push(i); });
+          if (empties.length) {
+            showToast("⏱ 60s up! Auto-move placed.");
+            handleXoMove(empties[Math.floor(Math.random() * empties.length)]);
+          }
+        }
+        return;
+      }
+
+      // Online 1v1 AFK / Disconnect Protection
+      if (game.mode === 'online' && onlineRoomCode) {
+        const currentActor = game.phase === 'xo' ? game.turn : game.activeActor;
+        if (currentActor !== onlineRole) {
+          // Opponent AFK / disconnected for 60s -> claim Victory!
+          onlineBusy = true;
+          try {
+            await updateDoc(roomDocRef(onlineRoomCode), {
+              status: 'finished',
+              phase: 'gameover',
+              winner: onlineRole,
+              winReason: 'timeout',
+              updatedAt: serverTimestamp()
+            });
+          } catch (e) {}
+          onlineBusy = false;
+        } else {
+          // Own turn expired -> auto-execute valid action so game stays moving
+          if (game.phase === 'xo') {
+            const empties = [];
+            game.board.forEach((v, i) => { if (!v) empties.push(i); });
+            if (empties.length) {
+              showToast("⏱ Time's up! Auto-move placed.");
+              handleXoMove(empties[Math.floor(Math.random() * empties.length)]);
+            }
+          } else if (game.phase === 'dice') {
+            handleDiceRollTap();
+          } else if (game.phase === 'wildcard') {
+            const alive = activeSlots().filter(s => !game.soldiers[onlineRole][s].dead);
+            if (alive.length) handleWildcardChoice(alive[0]);
+          } else if (game.phase === 'attack') {
+            const enemy = enemyOf(onlineRole);
+            const aliveEnemy = activeSlots().filter(s => !game.soldiers[enemy][s].dead);
+            if (aliveEnemy.length) handleAttackChoice(aliveEnemy[0]);
+          }
+        }
+      }
+    }
+
+    // ---------------- COACH STRIP & STREAK BANNER ----------------
+    function setCoach(icon, text) {
+      if ($('coachIcon')) $('coachIcon').textContent = icon;
+      if ($('coachText')) $('coachText').textContent = text;
+      const sb = $('streakBadge');
+      if (sb) {
+        const myStreak = game.streaks[mySide()] || 0;
+        if (myStreak >= 2) {
+          sb.textContent = `🔥 x${myStreak}`;
+          sb.classList.remove('hidden');
+        } else {
+          sb.classList.add('hidden');
+        }
+      }
+    }
+
+    function flashStreakBanner(streakCount, isMe) {
+      const b = $('streakBanner');
+      if (!b) return;
+      b.textContent = isMe
+        ? `🔥 STREAK x${streakCount}! +1 FREE ROLL!`
+        : `🔥 ENEMY STREAK x${streakCount}! +1 ROLL!`;
+      b.classList.remove('hidden', 'streak-pop');
+      void b.offsetWidth;
+      b.classList.add('streak-pop');
+      AudioEngine.streak();
+      setTimeout(() => b.classList.add('hidden'), 1500);
+    }
+
+    // ---------------- START SOLO MATCH ----------------
+    function startSoloMatch(mode) {
+      AudioEngine.init();
+      AudioEngine.click();
+      vibrate(15);
+      stopClock();
+      clearIdleHint();
+      detachOnlineListener();
+
+      onlineRoomCode = null;
+      onlineRole = null;
+      onlineBusy = false;
+      lastAnimatedShotSeq = 0;
+      lastAnimatedDiceSeq = 0;
+      dicePresentationActive = false;
+      shotAnimationActive = false;
+
+      game.token++;
+      game.mode = mode;
+      game.menCount = profile.menCount;
+      game.diceCount = profile.diceCount;
+      game.phase = 'xo';
+      game.turn = 'X';
+      game.xoStarter = 'X';
+      game.activeActor = 'X';
+      game.board = Array(9).fill('');
+      game.xQueue = [];
+      game.oQueue = [];
+      game.winLine = null;
+      game.hintCell = -1;
+      game.freeHints = 1;
+      game.streaks = { X: 0, O: 0 };
+      game.rollsTotal = 0;
+      game.rollsLeft = 0;
+      game.soldiers = createSoldiersMap(game.menCount);
+      game.lastDice = null;
+      game.shots = [];
+      game.attackSlot = null;
+      game.winner = null;
+      game.winReason = '';
+      game.xpAwarded = false;
+      game.stats = { xoWinsX: 0, bestStreakX: 0 };
+      game.lastMoveAt = Date.now();
+
+      $('modalResult').classList.add('hidden');
+      configureArenaUI();
+      showScreen('game');
+      renderAll();
+      startClock();
+      armIdleHint();
+    }
+
+    function configureArenaUI() {
+      const tag = `${game.menCount} MEN • ${game.diceCount} DICE`;
+      if (game.mode === 'ranked') {
+        $('gameHeaderTitle').textContent = 'RANKED WAR';
+        $('gameHeaderSub').textContent = `LVL ${profile.level} AI • ${tag}`;
+        $('bfLabelX').textContent = 'YOU (X)';
+        $('bfLabelO').textContent = `LVL ${profile.level} AI`;
+      } else if (game.mode === 'practice') {
+        $('gameHeaderTitle').textContent = 'PRACTICE (EASY)';
+        $('gameHeaderSub').textContent = `Easy AI • ${tag}`;
+        $('bfLabelX').textContent = 'YOU (X)';
+        $('bfLabelO').textContent = 'EASY AI';
+      } else {
+        $('gameHeaderTitle').textContent = 'ONLINE 1v1';
+        $('gameHeaderSub').textContent = `Room ${onlineRoomCode || '----'} • ${tag}`;
+        $('bfLabelX').textContent = onlineRole === 'X' ? 'YOU (X)' : 'HOST (X)';
+        $('bfLabelO').textContent = onlineRole === 'O' ? 'YOU (O)' : 'GUEST (O)';
+      }
+
+      $('hintBtnWrap').classList.toggle('hidden', !isSolo());
+      $('onlineRoomPill').classList.toggle('hidden', game.mode !== 'online');
+      $('btnRestartGame').classList.toggle('hidden', game.mode === 'online');
+      $('btnOnlineForfeit').classList.toggle('hidden', game.mode !== 'online');
+      if (game.mode === 'online' && $('activeRoomCode')) {
+        $('activeRoomCode').textContent = onlineRoomCode || '----';
+      }
+      updateHintButton();
+    }
+
+    function updateHintButton() {
+      const lbl = $('btnHintLabel');
+      if (!lbl) return;
+      lbl.textContent = game.freeHints > 0 ? `Hint (${game.freeHints})` : '+1 Hint (Ad)';
+    }
+
+    // ---------------- STICKMAN SVG & BATTLEFIELD RENDERER ----------------
+    function renderStickmanSVG(parts, dead, isLeft, animateKill = false) {
+      const ink = isLeft ? '#1d4ed8' : '#1f2937';
+      let svgBody = '';
+
+      if (parts >= 1) {
+        svgBody += `<circle cx="32" cy="14" r="6.5" stroke="${ink}" stroke-width="2.2" fill="none"/>`;
+      }
+      if (parts >= 2) {
+        svgBody += `<line x1="32" y1="20.5" x2="32" y2="37" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
+        svgBody += `<line x1="23" y1="27" x2="41" y2="27" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
+        svgBody += `<line x1="32" y1="37" x2="25" y2="47" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
+        svgBody += `<line x1="32" y1="37" x2="39" y2="47" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
+      }
+      if (parts >= 3 && !dead) {
+        svgBody += `<circle cx="30" cy="13" r="1.1" fill="${ink}"/><circle cx="34" cy="13" r="1.1" fill="${ink}"/>`;
+        svgBody += `<path d="M29.5 16.5 Q32 18.2 34.5 16.5" stroke="${ink}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+      }
+      if (parts >= 4) {
+        const x1 = isLeft ? 40 : 24;
+        const x2 = isLeft ? 55 : 9;
+        svgBody += `<line x1="${x1}" y1="26" x2="${x2}" y2="26" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+        svgBody += `<line x1="${x1}" y1="26" x2="${x1}" y2="31" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>`;
+      }
+      // 3 Bullets (parts 5, 6, 7)
+      const bullets = Math.max(0, parts - 4);
+      for (let b = 0; b < bullets; b++) {
+        const bx = isLeft ? (43 + b * 4.6) : (21 - b * 4.6);
+        svgBody += `<circle cx="${bx}" cy="21" r="1.9" fill="#d97706"/>`;
+      }
+
+      if (dead) {
+        const s1 = animateKill ? 'slash-anim' : '';
+        const s2 = animateKill ? 'slash-anim-2' : '';
+        svgBody = `
+          <g transform="rotate(${isLeft ? -28 : 28} 32 32)" opacity="0.62">
+            ${svgBody}
+            <path d="M28.3 11.5 L31 14.2 M31 11.5 L28.3 14.2 M33 11.5 L35.7 14.2 M35.7 11.5 L33 14.2" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+          <line class="${s1}" x1="11" y1="9" x2="53" y2="45" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>
+          <line class="${s2}" x1="53" y1="9" x2="11" y2="45" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>
+        `;
+      }
+
+      return `<svg viewBox="0 0 64 52" class="w-12 h-10 shrink-0">${svgBody}</svg>`;
+    }
+
+    function renderBattlefield(containerId, svgId, interactive, newlyKilledKey = '') {
+      const wrap = $(containerId);
+      if (!wrap) return;
+      wrap.innerHTML = '';
+
+      const slots = activeSlots();
+      const total = slots.length;
+      if (interactive) {
+        $('bfAliveX').textContent = `${slots.filter(s => !game.soldiers.X[s].dead).length}/${total}`;
+        $('bfAliveO').textContent = `${slots.filter(s => !game.soldiers.O[s].dead).length}/${total}`;
+      }
+
+      const canPickTarget = interactive && game.phase === 'attack' && canIControl(game.activeActor);
+      const targetSide = enemyOf(game.activeActor);
+
+      slots.forEach((slot) => {
+        const sx = game.soldiers.X[slot];
+        const so = game.soldiers.O[slot];
+
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-[20px_1fr_8px_1fr] items-center py-0.5 border-b border-slate-100 last:border-b-0';
+
+        // Slot Number
+        const num = document.createElement('div');
+        num.className = 'font-marker text-xs text-slate-500 text-center';
+        num.textContent = slot;
+        row.appendChild(num);
+
+        // X Soldier Cell
+        const cx = document.createElement('div');
+        cx.dataset.side = 'X';
+        cx.dataset.slot = slot;
+        const xTarget = canPickTarget && targetSide === 'X' && !sx.dead;
+        const xNewKill = newlyKilledKey === `X-${slot}`;
+        cx.className = `flex items-center justify-between px-1.5 py-0.5 rounded-lg border border-transparent ${sx.parts >= 7 && !sx.dead ? 'armed-aura' : ''} ${xTarget ? 'attack-target-btn' : ''}`;
+        cx.innerHTML = `
+          <span class="text-[9px] font-extrabold ${sx.dead ? 'text-red-600 ' + (xNewKill ? 'stamp-slam inline-block' : '') : 'text-blue-700'}">${sx.dead ? 'OUT' : STEP_LABELS[sx.parts]}</span>
+          ${renderStickmanSVG(sx.parts, sx.dead, true, xNewKill)}
+        `;
+        if (xTarget) {
+          cx.addEventListener('click', () => handleAttackChoice(slot));
+        }
+        row.appendChild(cx);
+
+        // Center Divider
+        const div = document.createElement('div');
+        div.className = 'w-[1.5px] h-full bg-slate-300 mx-auto';
+        row.appendChild(div);
+
+        // O Soldier Cell
+        const co = document.createElement('div');
+        co.dataset.side = 'O';
+        co.dataset.slot = slot;
+        const oTarget = canPickTarget && targetSide === 'O' && !so.dead;
+        const oNewKill = newlyKilledKey === `O-${slot}`;
+        co.className = `flex items-center justify-between px-1.5 py-0.5 rounded-lg border border-transparent ${so.parts >= 7 && !so.dead ? 'armed-aura' : ''} ${oTarget ? 'attack-target-btn' : ''}`;
+        co.innerHTML = `
+          ${renderStickmanSVG(so.parts, so.dead, false, oNewKill)}
+          <span class="text-[9px] font-extrabold ${so.dead ? 'text-red-600 ' + (oNewKill ? 'stamp-slam inline-block' : '') : 'text-slate-700'}">${so.dead ? 'OUT' : STEP_LABELS[so.parts]}</span>
+        `;
+        if (oTarget) {
+          co.addEventListener('click', () => handleAttackChoice(slot));
+        }
+        row.appendChild(co);
+
+        wrap.appendChild(row);
+      });
+
+      requestAnimationFrame(() => drawPermanentShotLines(containerId, svgId));
+    }
+
+    function getShotCurveCoords(container, sh) {
+      const cRect = container.getBoundingClientRect();
+      const fromEl = container.querySelector(`[data-side="${sh.fromSide}"][data-slot="${sh.fromSlot}"]`);
+      const toEl = container.querySelector(`[data-side="${sh.toSide}"][data-slot="${sh.toSlot}"]`);
+      if (!fromEl || !toEl || cRect.width === 0) return null;
+      const r1 = fromEl.getBoundingClientRect();
+      const r2 = toEl.getBoundingClientRect();
+      const x1 = r1.left - cRect.left + r1.width * (sh.fromSide === 'X' ? 0.8 : 0.2);
+      const y1 = r1.top - cRect.top + r1.height * 0.5;
+      const x2 = r2.left - cRect.left + r2.width * 0.5;
+      const y2 = r2.top - cRect.top + r2.height * 0.5;
+      const cx = (x1 + x2) / 2;
+      const cy = Math.min(y1, y2) - 22;
+      return { w: cRect.width, h: cRect.height, x1, y1, cx, cy, x2, y2 };
+    }
+
+    function drawPermanentShotLines(containerId, svgId, excludeSeq = -1) {
+      const container = $(containerId);
+      const svg = $(svgId);
+      if (!container || !svg) return;
+      const cRect = container.getBoundingClientRect();
+      if (cRect.width === 0) return;
+      svg.setAttribute('viewBox', `0 0 ${cRect.width} ${cRect.height}`);
+      svg.innerHTML = '';
+
+      game.shots.forEach((sh) => {
+        if (sh.seq === excludeSeq) return;
+        const pts = getShotCurveCoords(container, sh);
+        if (!pts) return;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${pts.x1} ${pts.y1} Q ${pts.cx} ${pts.cy} ${pts.x2} ${pts.y2}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', sh.fromSide === 'X' ? '#1d4ed8' : '#dc2626');
+        path.setAttribute('stroke-width', '2.1');
+        path.setAttribute('stroke-dasharray', '4 2.5');
+        path.setAttribute('opacity', '0.78');
+        svg.appendChild(path);
+      });
+    }
+
+    // ---------------- CINEMATIC SHOOTING & K.O. ANIMATION ----------------
+    function playCinematicShotAnimation(shot, onDone) {
+      shotAnimationActive = true;
+      AudioEngine.bang();
+      vibrate([30, 20, 65]);
+
+      const container = $('battlefieldRows');
+      const svg = $('battlefieldSvg');
+      const fxLayer = $('battlefieldFxLayer');
+      if (!container || !svg || !fxLayer) {
+        shotAnimationActive = false;
+        if (onDone) onDone();
+        return;
+      }
+
+      // 1. Shooter recoil
+      const shooterEl = container.querySelector(`[data-side="${shot.fromSide}"][data-slot="${shot.fromSlot}"]`);
+      if (shooterEl) {
+        shooterEl.classList.add(shot.fromSide === 'X' ? 'recoil-left' : 'recoil-right');
+      }
+
+      // Redraw existing lines excluding the new shot while we animate it flying
+      drawPermanentShotLines('battlefieldRows', 'battlefieldSvg', shot.seq);
+      const pts = getShotCurveCoords(container, shot);
+
+      if (pts) {
+        // 2. Comic BANG! Muzzle Flash
+        const bangEl = document.createElement('div');
+        bangEl.className = 'comic-pop absolute font-marker text-xs px-1.5 py-0.5 rounded-lg bg-amber-400 text-red-700 border-2 border-red-600 shadow-md';
+        bangEl.style.left = `${pts.x1}px`;
+        bangEl.style.top = `${pts.y1}px`;
+        bangEl.textContent = 'BANG!';
+        fxLayer.appendChild(bangEl);
+        setTimeout(() => bangEl.remove(), 560);
+
+        // 3. Flying Glowing Bullet + Dynamic Curved Ink Trail
+        const ns = 'http://www.w3.org/2000/svg';
+        const trail = document.createElementNS(ns, 'path');
+        trail.setAttribute('d', `M ${pts.x1} ${pts.y1} Q ${pts.cx} ${pts.cy} ${pts.x2} ${pts.y2}`);
+        trail.setAttribute('fill', 'none');
+        trail.setAttribute('stroke', shot.fromSide === 'X' ? '#1d4ed8' : '#dc2626');
+        trail.setAttribute('stroke-width', '2.6');
+        const len = trail.getTotalLength ? trail.getTotalLength() : 200;
+        trail.setAttribute('stroke-dasharray', String(len));
+        trail.setAttribute('stroke-dashoffset', String(len));
+        svg.appendChild(trail);
+
+        const bullet = document.createElementNS(ns, 'circle');
+        bullet.setAttribute('r', '4.5');
+        bullet.setAttribute('fill', '#f59e0b');
+        bullet.setAttribute('stroke', '#dc2626');
+        bullet.setAttribute('stroke-width', '1.8');
+        svg.appendChild(bullet);
+
+        const duration = 360;
+        const startTime = performance.now();
+
+        const stepBullet = (now) => {
+          const t = Math.min(1, (now - startTime) / duration);
+          // Quadratic Bezier point
+          const inv = 1 - t;
+          const bx = inv * inv * pts.x1 + 2 * inv * t * pts.cx + t * t * pts.x2;
+          const by = inv * inv * pts.y1 + 2 * inv * t * pts.cy + t * t * pts.y2;
+          bullet.setAttribute('cx', bx);
+          bullet.setAttribute('cy', by);
+          trail.setAttribute('stroke-dashoffset', String(len * (1 - t)));
+
+          if (t < 1) {
+            requestAnimationFrame(stepBullet);
+          } else {
+            bullet.remove();
+            // 4. K.O.! Impact Burst + Notebook Shake + Dizzy Collapse & Red Double-Slash
+            AudioEngine.ko();
+            const shell = $('notebookShell');
+            if (shell) {
+              shell.classList.remove('notebook-shake');
+              void shell.offsetWidth;
+              shell.classList.add('notebook-shake');
+            }
+            const koEl = document.createElement('div');
+            koEl.className = 'comic-pop absolute font-marker text-sm px-2 py-0.5 rounded-lg bg-red-600 text-amber-200 border-2 border-white shadow-lg';
+            koEl.style.left = `${pts.x2}px`;
+            koEl.style.top = `${pts.y2}px`;
+            koEl.textContent = '💥 K.O.!';
+            fxLayer.appendChild(koEl);
+            setTimeout(() => koEl.remove(), 620);
+
+            renderBattlefield('battlefieldRows', 'battlefieldSvg', true, `${shot.toSide}-${shot.toSlot}`);
+            setTimeout(() => {
+              shotAnimationActive = false;
+              if (onDone) onDone();
+            }, 520);
+          }
+        };
+        requestAnimationFrame(stepBullet);
+      } else {
+        shotAnimationActive = false;
+        if (onDone) onDone();
+      }
+    }
+
+    // ---------------- INFINITY XO BOARD RENDER & LOGIC ----------------
+    function checkXoWin(board) {
+      for (const line of XO_LINES) {
+        const [a, b, c] = line;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          return { winner: board[a], line };
+        }
+      }
+      return null;
+    }
+
+    function renderXoBoard(animateIdx = -1) {
+      const grid = $('xoGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const activeQ = game.turn === 'X' ? game.xQueue : game.oQueue;
+      const nextOutIdx = (game.phase === 'xo' && activeQ.length >= 3) ? activeQ[0] : -1;
+
+      for (let i = 0; i < 9; i++) {
+        const val = game.board[i];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        let cls = 'xo-cell';
+        if (game.winLine && game.winLine.includes(i)) cls += ' cell-win';
+        if (game.hintCell === i) cls += ' cell-hint';
+        if (i === nextOutIdx) cls += ' cell-next-out';
+        btn.className = cls;
+
+        const animCls = animateIdx === i ? 'xo-stroke' : '';
+        if (val === 'X') {
+          btn.innerHTML = `<svg class="w-[62%] h-[62%]" viewBox="0 0 64 64" fill="none">
+            <line class="${animCls}" x1="14" y1="14" x2="50" y2="50" stroke="#1d4ed8" stroke-width="7.5" stroke-linecap="round"/>
+            <line class="${animCls}" x1="50" y1="14" x2="14" y2="50" stroke="#1d4ed8" stroke-width="7.5" stroke-linecap="round"/>
+          </svg>`;
+        } else if (val === 'O') {
+          btn.innerHTML = `<svg class="w-[62%] h-[62%]" viewBox="0 0 64 64" fill="none">
+            <circle class="${animCls}" cx="32" cy="32" r="19" stroke="#dc2626" stroke-width="7.5"/>
+          </svg>`;
+        }
+
+        if (i === nextOutIdx) {
+          const tag = document.createElement('span');
+          tag.className = 'absolute bottom-0.5 text-[7.5px] font-black text-amber-800 bg-amber-100 px-1 rounded';
+          tag.textContent = 'NEXT OUT';
+          btn.appendChild(tag);
+        }
+
+        const canTap = game.phase === 'xo' && !val && canIControl(game.turn);
+        btn.disabled = !canTap;
+        if (canTap) {
+          btn.addEventListener('click', () => {
+            AudioEngine.init();
+            handleXoMove(i);
+          });
+        }
+        grid.appendChild(btn);
+      }
+    }
+
+    async function handleXoMove(idx) {
+      if (game.phase !== 'xo' || game.board[idx] || !canIControl(game.turn)) return;
+      clearIdleHint();
+      game.hintCell = -1;
+
+      const side = game.turn;
+      const nextBoard = game.board.slice();
+      const nextXQ = game.xQueue.slice();
+      const nextOQ = game.oQueue.slice();
+      const q = side === 'X' ? nextXQ : nextOQ;
+
+      // Infinity XO rule: vanish oldest mark before win check
+      if (q.length >= 3) {
+        const oldIdx = q.shift();
+        nextBoard[oldIdx] = '';
+      }
+      nextBoard[idx] = side;
+      q.push(idx);
+
+      if (side === 'X') AudioEngine.penX();
+      else AudioEngine.penO();
+      vibrate(12);
+
+      const win = checkXoWin(nextBoard);
+      const nextStreaks = { ...game.streaks };
+      let nextPhase = 'xo';
+      let nextTurn = enemyOf(side);
+      let nextActiveActor = nextTurn;
+      let nextRollsTotal = 0;
+      let nextRollsLeft = 0;
+      let nextWinLine = null;
+
+      if (win) {
+        nextWinLine = win.line;
+        nextStreaks[side] = (nextStreaks[side] || 0) + 1;
+        nextStreaks[enemyOf(side)] = 0;
+        nextRollsTotal = nextStreaks[side] >= 2 ? 2 : 1;
+        nextRollsLeft = nextRollsTotal;
+        nextPhase = 'dice';
+        nextActiveActor = side;
+
+        if (side === mySide()) {
+          game.stats.xoWinsX++;
+          if (nextStreaks[side] > game.stats.bestStreakX) {
+            game.stats.bestStreakX = nextStreaks[side];
+          }
+        }
+      }
+
+      if (game.mode === 'online') {
+        onlineBusy = true;
+        renderXoBoard(); // Disable taps immediately during write
+        try {
+          await updateDoc(roomDocRef(onlineRoomCode), {
+            board: nextBoard,
+            xQueue: nextXQ,
+            oQueue: nextOQ,
+            turn: nextTurn,
+            phase: nextPhase,
+            activeActor: nextActiveActor,
+            streaks: nextStreaks,
+            rollsTotal: nextRollsTotal,
+            rollsLeft: nextRollsLeft,
+            winLine: nextWinLine,
+            lastMoveAt: Date.now(),
+            updatedAt: serverTimestamp()
+          });
+        } catch (err) {
+          showToast('Sync error — retry your move.');
+        }
+        onlineBusy = false;
+        return;
+      }
+
+      // Solo Local State Application
+      applyLocalXoTransition(idx, side, nextBoard, nextXQ, nextOQ, nextTurn, nextPhase, nextActiveActor, nextStreaks, nextRollsTotal, nextRollsLeft, nextWinLine);
+    }
+
+    function applyLocalXoTransition(idx, side, board, xQ, oQ, nextTurn, nextPhase, nextActiveActor, streaks, rollsTotal, rollsLeft, winLine) {
+      game.board = board;
+      game.xQueue = xQ;
+      game.oQueue = oQ;
+      game.turn = nextTurn;
+      game.streaks = streaks;
+      game.winLine = winLine;
+      game.lastMoveAt = Date.now();
+
+      renderXoBoard(idx);
+
+      if (winLine) {
+        stopClock();
+        if (streaks[side] >= 2) {
+          flashStreakBanner(streaks[side], side === 'X');
+        } else {
+          AudioEngine.win();
+        }
+        const tok = game.token;
+        setTimeout(() => {
+          if (game.token !== tok) return;
+          game.phase = nextPhase;
+          game.activeActor = nextActiveActor;
+          game.rollsTotal = rollsTotal;
+          game.rollsLeft = rollsLeft;
+          game.lastMoveAt = Date.now();
+          renderAll();
+          startClock();
+
+          if (isSolo() && game.activeActor === 'O') {
+            setTimeout(() => {
+              if (game.token === tok && game.phase === 'dice') handleDiceRollTap(true);
+            }, 600);
+          }
+        }, 620);
+        return;
+      }
+
+      renderAll();
+      if (isSolo() && game.turn === 'O') {
+        const tok = game.token;
+        setCoach('🤖', `LVL ${game.mode === 'practice' ? 'Easy' : profile.level} AI is thinking...`);
+        setTimeout(() => {
+          if (game.token !== tok || game.phase !== 'xo' || game.turn !== 'O') return;
+          const aiIdx = computeAiMove();
+          if (aiIdx !== -1) executeAiXoMove(aiIdx);
+        }, 460);
+      } else {
+        startClock();
+        armIdleHint();
+      }
+    }
+
+    function executeAiXoMove(idx) {
+      const nextBoard = game.board.slice();
+      const nextXQ = game.xQueue.slice();
+      const nextOQ = game.oQueue.slice();
+      if (nextOQ.length >= 3) {
+        const oldIdx = nextOQ.shift();
+        nextBoard[oldIdx] = '';
+      }
+      nextBoard[idx] = 'O';
+      nextOQ.push(idx);
+      AudioEngine.penO();
+
+      const win = checkXoWin(nextBoard);
+      const nextStreaks = { ...game.streaks };
+      let nextPhase = 'xo';
+      let nextActiveActor = 'X';
+      let nextRollsTotal = 0;
+      let nextRollsLeft = 0;
+      let nextWinLine = null;
+
+      if (win) {
+        nextWinLine = win.line;
+        nextStreaks.O = (nextStreaks.O || 0) + 1;
+        nextStreaks.X = 0;
+        nextRollsTotal = nextStreaks.O >= 2 ? 2 : 1;
+        nextRollsLeft = nextRollsTotal;
+        nextPhase = 'dice';
+        nextActiveActor = 'O';
+      }
+
+      applyLocalXoTransition(idx, 'O', nextBoard, nextXQ, nextOQ, 'X', nextPhase, nextActiveActor, nextStreaks, nextRollsTotal, nextRollsLeft, nextWinLine);
+    }
+
+    // ---------------- PROGRESSIVE INFINITY MINIMAX AI (LEVEL 0 -> 50) ----------------
+    function simInf(board, xQ, oQ, idx, sym) {
+      const nb = board.slice();
+      const nx = xQ.slice();
+      const no = oQ.slice();
+      const q = sym === 'X' ? nx : no;
+      if (q.length >= 3) {
+        const old = q.shift();
+        nb[old] = '';
+      }
+      nb[idx] = sym;
+      q.push(idx);
+      return { board: nb, xQ: nx, oQ: no };
+    }
+
+    const MOVE_ORDER = [4, 0, 2, 6, 8, 1, 3, 5, 7];
+
+    function minimaxInfinity(board, xQ, oQ, depth, alpha, beta, isMax) {
+      const w = checkXoWin(board);
+      if (w) return w.winner === 'O' ? 100 + depth : -100 - depth;
+      if (depth === 0) return 0;
+
+      if (isMax) {
+        let best = -Infinity;
+        for (const i of MOVE_ORDER) {
+          if (board[i]) continue;
+          const sim = simInf(board, xQ, oQ, i, 'O');
+          const val = minimaxInfinity(sim.board, sim.xQ, sim.oQ, depth - 1, alpha, beta, false);
+          if (val > best) best = val;
+          if (best > alpha) alpha = best;
+          if (beta <= alpha) break;
+        }
+        return best;
+      } else {
+        let best = Infinity;
+        for (const i of MOVE_ORDER) {
+          if (board[i]) continue;
+          const sim = simInf(board, xQ, oQ, i, 'X');
+          const val = minimaxInfinity(sim.board, sim.xQ, sim.oQ, depth - 1, alpha, beta, true);
+          if (val < best) best = val;
+          if (best < beta) beta = best;
+          if (beta <= alpha) break;
+        }
+        return best;
+      }
+    }
+
+    function computeBestMoveFor(sym, depth = 7) {
+      const empties = MOVE_ORDER.filter(i => !game.board[i]);
+      if (!empties.length) return -1;
+
+      // Instant winning check first
+      for (const idx of empties) {
+        const sim = simInf(game.board, game.xQueue, game.oQueue, idx, sym);
+        if (checkXoWin(sim.board)?.winner === sym) return idx;
+      }
+
+      const isMax = sym === 'O';
+      let bestScore = isMax ? -Infinity : Infinity;
+      let bestMoves = [];
+
+      for (const idx of empties) {
+        const sim = simInf(game.board, game.xQueue, game.oQueue, idx, sym);
+        const val = minimaxInfinity(sim.board, sim.xQ, sim.oQ, depth - 1, -Infinity, Infinity, !isMax);
+        if (isMax ? val > bestScore : val < bestScore) {
+          bestScore = val;
+          bestMoves = [idx];
+        } else if (val === bestScore) {
+          bestMoves.push(idx);
+        }
+      }
+      return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    }
+
+    function computeAiMove() {
+      const empties = [];
+      for (let i = 0; i < 9; i++) if (!game.board[i]) empties.push(i);
+      if (!empties.length) return -1;
+
+      if (game.mode === 'practice') {
+        if (Math.random() < 0.55) {
+          for (const i of empties) {
+            if (checkXoWin(simInf(game.board, game.xQueue, game.oQueue, i, 'O').board)?.winner === 'O') return i;
+          }
+        }
+        if (Math.random() < 0.35) {
+          for (const i of empties) {
+            if (checkXoWin(simInf(game.board, game.xQueue, game.oQueue, i, 'X').board)?.winner === 'X') return i;
+          }
+        }
+        return empties[Math.floor(Math.random() * empties.length)];
+      }
+
+      // Smooth Ranked War AI scaling from Level 0 (approachable) to Level 50 (depth-7 ruthless Minimax)
+      const lvl = profile.level;
+      const ratio = lvl / MAX_LEVEL;
+      const smartChance = lvl >= 50 ? 1.0 : (0.42 + ratio * 0.57);
+      const depth = lvl < 8 ? 2 : (lvl < 18 ? 4 : (lvl < 32 ? 5 : (lvl < 45 ? 6 : 7)));
+
+      if (Math.random() < smartChance) {
+        return computeBestMoveFor('O', depth);
+      }
+      return empties[Math.floor(Math.random() * empties.length)];
+    }
+
+    // ---------------- DICE, WILDCARD & ATTACK ENGINE (UNIFIED SOLO + ONLINE) ----------------
+    function renderDieFace(val) {
+      const pipMap = {
+        1: [4], 2: [0, 8], 3: [0, 4, 8],
+        4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]
+      };
+      const pips = pipMap[val] || [4];
+      let html = '';
+      for (let i = 0; i < 9; i++) {
+        html += pips.includes(i) ? '<span class="die-pip"></span>' : '<span></span>';
+      }
+      return html;
+    }
+
+    function renderDicePanel() {
+      const showDice = dicePresentationActive || game.phase === 'dice' || game.phase === 'wildcard';
+      $('xoBoardWrap').classList.toggle('hidden', showDice);
+      $('dicePanel').classList.toggle('hidden', !showDice);
+      if (!showDice) return;
+
+      const actor = dicePresentationActive && game.lastDice ? game.lastDice.owner : game.activeActor;
+      const isMe = actor === mySide();
+
+      const rollNum = Math.max(1, game.rollsTotal - game.rollsLeft + 1);
+      $('diceRollCounter').textContent = game.rollsTotal === 2
+        ? `🔥 STREAK BONUS — ROLL ${Math.min(rollNum, 2)} OF 2`
+        : 'ROLL 1 OF 1';
+      $('diceOwnerLabel').textContent = isMe ? 'YOUR DICE ROLL!' : 'OPPONENT DICE ROLL!';
+
+      const btnRoll = $('btnRollDice');
+      const canRoll = !dicePresentationActive && game.phase === 'dice' && canIControl(game.activeActor);
+      btnRoll.classList.toggle('hidden', !canRoll);
+      btnRoll.disabled = onlineBusy;
+
+      if (!dicePresentationActive && game.phase === 'dice') {
+        const row = $('diceVisualRow');
+        row.innerHTML = '';
+        for (let i = 0; i < game.diceCount; i++) {
+          const d = document.createElement('div');
+          d.className = 'die-cube';
+          d.innerHTML = renderDieFace(1 + ((i * 2) % 6));
+          row.appendChild(d);
+        }
+        $('diceMathText').textContent = isMe ? 'Tap Roll to build your army!' : 'Waiting for opponent to roll...';
+      }
+
+      // Odd Wildcard Buttons
+      const wildBox = $('wildcardBox');
+      if (!dicePresentationActive && game.phase === 'wildcard' && canIControl(game.activeActor)) {
+        wildBox.classList.remove('hidden');
+        const wb = $('wildcardBtns');
+        const slots = activeSlots();
+        wb.className = slots.length === 2 ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-2';
+        wb.innerHTML = '';
+        slots.forEach((s) => {
+          const st = game.soldiers[game.activeActor][s];
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.disabled = st.dead || onlineBusy;
+          b.className = st.dead
+            ? 'py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-bold'
+            : 'btn-primary-blue py-2 text-xs font-extrabold flex flex-col items-center';
+          b.innerHTML = `<span class="font-marker text-sm">#${s}</span><span class="text-[9px]">${st.dead ? 'OUT' : STEP_LABELS[st.parts]}</span>`;
+          if (!st.dead) {
+            b.addEventListener('click', () => handleWildcardChoice(s));
+          }
+          wb.appendChild(b);
+        });
+      } else {
+        wildBox.classList.add('hidden');
+      }
+    }
+
+    function playDicePresentation(diceData, onComplete) {
+      dicePresentationActive = true;
+      AudioEngine.dice();
+      vibrate(18);
+      renderDicePanel();
+
+      const row = $('diceVisualRow');
+      row.innerHTML = '';
+      for (let i = 0; i < diceData.values.length; i++) {
+        const d = document.createElement('div');
+        d.className = 'die-cube die-rolling';
+        d.innerHTML = renderDieFace(1 + Math.floor(Math.random() * 6));
+        row.appendChild(d);
+      }
+      $('diceMathText').textContent = 'Rolling...';
+
+      const tok = game.token;
+      clearTimeout(dicePresentationTimer);
+      dicePresentationTimer = setTimeout(() => {
+        if (game.token !== tok) return;
+        row.innerHTML = '';
+        diceData.values.forEach((v) => {
+          const d = document.createElement('div');
+          d.className = 'die-cube';
+          d.innerHTML = renderDieFace(v);
+          row.appendChild(d);
+        });
+
+        const expr = diceData.values.map(v => `[${v}]`).join(' + ');
+        $('diceMathText').textContent = `${expr} = ${diceData.sum} → Last Digit: ${diceData.lastDigit}`;
+
+        if (diceData.kind === 'upgrade' || diceData.kind === 'armed') {
+          AudioEngine.scribble();
+          renderBattlefield('battlefieldRows', 'battlefieldSvg', true);
+        }
+        setCoach(diceData.icon || '🎲', diceData.outcomeText || '');
+
+        dicePresentationTimer = setTimeout(() => {
+          if (game.token !== tok) return;
+          dicePresentationActive = false;
+          if (onComplete) onComplete();
+        }, 950);
+      }, 620);
+    }
+
+    function cloneSoldiers(s) {
+      return JSON.parse(JSON.stringify(s));
+    }
+
+    function buildNextRoundState(nextXoStarter) {
+      return {
+        phase: 'xo',
+        xoStarter: nextXoStarter,
+        turn: nextXoStarter,
+        activeActor: nextXoStarter,
+        board: Array(9).fill(''),
+        xQueue: [],
+        oQueue: [],
+        winLine: null,
+        rollsLeft: 0,
+        rollsTotal: 0,
+        attackSlot: null
+      };
+    }
+
+    async function handleDiceRollTap(aiInitiated = false) {
+      if (game.phase !== 'dice') return;
+      if (!aiInitiated && !canIControl(game.activeActor)) return;
+
+      const owner = game.activeActor;
+      const slots = activeSlots();
+      const values = Array.from({ length: game.diceCount }, () => 1 + Math.floor(Math.random() * 6));
+      const sum = values.reduce((a, b) => a + b, 0);
+      const lastDigit = sum % 10;
+      const seq = ((game.lastDice && game.lastDice.seq) ? game.lastDice.seq : 0) + 1;
+
+      const nextSoldiers = cloneSoldiers(game.soldiers);
+      let patch = {};
+      let dicePayload = { seq, owner, values, sum, lastDigit, kind: 'even', icon: '❌', outcomeText: '' };
+
+      if (lastDigit % 2 === 0) {
+        // Even -> No Game (Miss)
+        dicePayload.kind = 'even';
+        dicePayload.icon = '❌';
+        dicePayload.outcomeText = `Even (${lastDigit}) — NO GAME! (Miss)`;
+        const left = game.rollsLeft - 1;
+        patch = left > 0
+          ? { phase: 'dice', rollsLeft: left, activeActor: owner }
+          : buildNextRoundState(enemyOf(game.xoStarter));
+      } else if (slots.includes(lastDigit)) {
+        const s = nextSoldiers[owner][lastDigit];
+        if (s.dead) {
+          dicePayload.kind = 'dead';
+          dicePayload.icon = '🚫';
+          dicePayload.outcomeText = `Slot #${lastDigit} Eliminated — No Upgrade!`;
+          const left = game.rollsLeft - 1;
+          patch = left > 0
+            ? { phase: 'dice', rollsLeft: left, activeActor: owner }
+            : buildNextRoundState(enemyOf(game.xoStarter));
+        } else {
+          s.parts = Math.min(7, s.parts + 1);
+          if (s.parts >= 7) {
+            dicePayload.kind = 'armed';
+            dicePayload.icon = '🔫';
+            dicePayload.outcomeText = `Slot #${lastDigit} ARMED (3/3)! Attack ready!`;
+            patch = { phase: 'attack', attackSlot: lastDigit, activeActor: owner, soldiers: nextSoldiers };
+          } else {
+            dicePayload.kind = 'upgrade';
+            dicePayload.icon = '✏️';
+            dicePayload.outcomeText = `Slot #${lastDigit} → ${STEP_LABELS[s.parts]}!`;
+            const left = game.rollsLeft - 1;
+            patch = left > 0
+              ? { phase: 'dice', rollsLeft: left, activeActor: owner, soldiers: nextSoldiers }
+              : { ...buildNextRoundState(enemyOf(game.xoStarter)), soldiers: nextSoldiers };
+          }
+        }
+      } else {
+        // Odd Wildcard (5,7,9 for 2 MEN; 7,9 for 3 MEN)
+        dicePayload.kind = 'wildcard';
+        dicePayload.icon = '⭐';
+        dicePayload.outcomeText = `Odd Wildcard (${lastDigit})! Pick any alive soldier!`;
+        patch = { phase: 'wildcard', activeActor: owner };
+      }
+
+      patch.lastDice = dicePayload;
+      patch.lastMoveAt = Date.now();
+
+      if (game.mode === 'online') {
+        onlineBusy = true;
+        renderDicePanel();
+        try {
+          await updateDoc(roomDocRef(onlineRoomCode), { ...patch, updatedAt: serverTimestamp() });
+        } catch (e) {
+          showToast('Sync error rolling dice — try again.');
+        }
+        onlineBusy = false;
+        return;
+      }
+
+      // Apply locally for Solo AI
+      Object.assign(game, patch);
+      lastAnimatedDiceSeq = dicePayload.seq;
+      playDicePresentation(dicePayload, () => {
+        renderAll();
+        afterSoloPhaseStep();
+      });
+    }
+
+    async function handleWildcardChoice(slot, aiInitiated = false) {
+      if (game.phase !== 'wildcard') return;
+      if (!aiInitiated && !canIControl(game.activeActor)) return;
+
+      const owner = game.activeActor;
+      const nextSoldiers = cloneSoldiers(game.soldiers);
+      const s = nextSoldiers[owner][slot];
+      if (!s || s.dead) return;
+
+      AudioEngine.scribble();
+      vibrate(15);
+      s.parts = Math.min(7, s.parts + 1);
+
+      let patch;
+      if (s.parts >= 7) {
+        patch = { phase: 'attack', attackSlot: slot, activeActor: owner, soldiers: nextSoldiers, lastMoveAt: Date.now() };
+      } else {
+        const left = game.rollsLeft - 1;
+        patch = left > 0
+          ? { phase: 'dice', rollsLeft: left, activeActor: owner, soldiers: nextSoldiers, lastMoveAt: Date.now() }
+          : { ...buildNextRoundState(enemyOf(game.xoStarter)), soldiers: nextSoldiers, lastMoveAt: Date.now() };
+      }
+
+      if (game.mode === 'online') {
+        onlineBusy = true;
+        renderDicePanel();
+        try {
+          await updateDoc(roomDocRef(onlineRoomCode), { ...patch, updatedAt: serverTimestamp() });
+        } catch (e) {
+          showToast('Sync error — try again.');
+        }
+        onlineBusy = false;
+        return;
+      }
+
+      Object.assign(game, patch);
+      setCoach('✏️', `Wildcard upgraded Slot #${slot} to ${STEP_LABELS[s.parts]}!`);
+      renderAll();
+      afterSoloPhaseStep();
+    }
+
+    async function handleAttackChoice(toSlot, aiInitiated = false) {
+      if (game.phase !== 'attack') return;
+      if (!aiInitiated && !canIControl(game.activeActor)) return;
+
+      const fromSide = game.activeActor;
+      const toSide = enemyOf(fromSide);
+      const fromSlot = game.attackSlot;
+      const nextSoldiers = cloneSoldiers(game.soldiers);
+      if (!nextSoldiers[toSide][toSlot] || nextSoldiers[toSide][toSlot].dead) return;
+
+      const nextShots = game.shots.slice();
+      const shotObj = { fromSide, fromSlot, toSide, toSlot, seq: nextShots.length + 1 };
+      nextShots.push(shotObj);
+
+      nextSoldiers[toSide][toSlot].dead = true;
+      nextSoldiers[fromSide][fromSlot].parts = 4; // Gun kept, 0/3 bullets
+
+      const allEnemyDead = activeSlots().every(k => nextSoldiers[toSide][k].dead);
+      let patch;
+      if (allEnemyDead) {
+        patch = {
+          status: 'finished',
+          phase: 'gameover',
+          winner: fromSide,
+          winReason: 'eliminated',
+          soldiers: nextSoldiers,
+          shots: nextShots,
+          attackSlot: null,
+          lastMoveAt: Date.now()
+        };
+      } else {
+        const left = game.rollsLeft - 1;
+        patch = left > 0
+          ? { phase: 'dice', rollsLeft: left, activeActor: fromSide, soldiers: nextSoldiers, shots: nextShots, attackSlot: null, lastMoveAt: Date.now() }
+          : { ...buildNextRoundState(enemyOf(game.xoStarter)), soldiers: nextSoldiers, shots: nextShots, lastMoveAt: Date.now() };
+      }
+
+      if (game.mode === 'online') {
+        onlineBusy = true;
+        try {
+          await updateDoc(roomDocRef(onlineRoomCode), { ...patch, updatedAt: serverTimestamp() });
+        } catch (e) {
+          showToast('Sync error firing shot — try again.');
+        }
+        onlineBusy = false;
+        return;
+      }
+
+      Object.assign(game, patch);
+      lastAnimatedShotSeq = shotObj.seq;
+      playCinematicShotAnimation(shotObj, () => {
+        renderAll();
+        if (game.phase === 'gameover') {
+          concludeMatch();
+        } else {
+          afterSoloPhaseStep();
+        }
+      });
+    }
+
+    function afterSoloPhaseStep() {
+      const tok = game.token;
+      if (game.phase === 'gameover') {
+        concludeMatch();
+        return;
+      }
+      if (game.phase === 'dice' && game.activeActor === 'O') {
+        setTimeout(() => {
+          if (game.token === tok && game.phase === 'dice') handleDiceRollTap(true);
+        }, 620);
+      } else if (game.phase === 'wildcard' && game.activeActor === 'O') {
+        setTimeout(() => {
+          if (game.token === tok && game.phase === 'wildcard') {
+            const alive = activeSlots().filter(s => !game.soldiers.O[s].dead);
+            alive.sort((a, b) => game.soldiers.O[b].parts - game.soldiers.O[a].parts);
+            if (alive.length) handleWildcardChoice(alive[0], true);
+          }
+        }, 650);
+      } else if (game.phase === 'attack' && game.activeActor === 'O') {
+        setTimeout(() => {
+          if (game.token === tok && game.phase === 'attack') {
+            const aliveX = activeSlots().filter(s => !game.soldiers.X[s].dead);
+            aliveX.sort((a, b) => game.soldiers.X[b].parts - game.soldiers.X[a].parts);
+            if (aliveX.length) handleAttackChoice(aliveX[0], true);
+          }
+        }, 700);
+      } else if (game.phase === 'xo' && game.turn === 'O') {
+        setTimeout(() => {
+          if (game.token === tok && game.phase === 'xo' && game.turn === 'O') {
+            const m = computeAiMove();
+            if (m !== -1) executeAiXoMove(m);
+          }
+        }, 520);
+      } else {
+        startClock();
+        armIdleHint();
+      }
+    }
+
+    // ---------------- LIVE FIREBASE ONLINE 1v1: CREATE, JOIN & SYNC ----------------
+    async function createOnlineRoom() {
+      AudioEngine.init();
+      AudioEngine.click();
+      if (onlineBusy) return;
+      onlineBusy = true;
+      $('btnCreateRoom').disabled = true;
+      setLobbyBanner('Creating live room...', 'neutral');
+
+      try {
+        const uid = await ensureOnlineAuth();
+        fbReady = true;
+        setOnlineBadge('live', 'LIVE');
+
+        let createdCode = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const code = String(1000 + Math.floor(Math.random() * 9000));
+          const ref = roomDocRef(code);
+          const ok = await runTransaction(fbDb, async (tx) => {
+            const snap = await tx.get(ref);
+            if (snap.exists()) return false;
+            tx.set(ref, {
+              hostUid: uid,
+              guestUid: null,
+              status: 'waiting',
+              menCount: profile.menCount,
+              diceCount: profile.diceCount,
+              board: ['', '', '', '', '', '', '', '', ''],
+              xQueue: [],
+              oQueue: [],
+              turn: 'X',
+              xoStarter: 'X',
+              phase: 'xo',
+              activeActor: 'X',
+              winLine: null,
+              streaks: { X: 0, O: 0 },
+              rollsLeft: 0,
+              rollsTotal: 0,
+              soldiers: createSoldiersMap(profile.menCount),
+              lastDice: null,
+              shots: [],
+              attackSlot: null,
+              winner: null,
+              winReason: '',
+              lastMoveAt: Date.now(),
+              updatedAt: serverTimestamp(),
+              expiresAt: Timestamp.fromDate(new Date(Date.now() + 24 * 60 * 60 * 1000))
+            });
+            return true;
+          });
+          if (ok) {
+            createdCode = code;
+            break;
+          }
+        }
+
+        if (!createdCode) throw new Error('Could not reserve room code.');
+
+        onlineRoomCode = createdCode;
+        onlineRole = 'X';
+        lastAnimatedShotSeq = 0;
+        lastAnimatedDiceSeq = 0;
+        game.xpAwarded = false;
+        game.stats = { xoWinsX: 0, bestStreakX: 0 };
+
+        $('onlineChoices').classList.add('hidden');
+        $('onlineWaiting').classList.remove('hidden');
+        $('createdCodeText').textContent = createdCode;
+        $('waitingSetupBadge').textContent = `${profile.menCount} MEN • ${profile.diceCount} DICE`;
+        setLobbyBanner('✅ Room created! Share the 4-digit code with your opponent.', 'ok');
+
+        subscribeToOnlineRoom(createdCode);
+      } catch (err) {
+        setLobbyBanner(friendlyFirebaseError(err), 'err');
+      } finally {
+        onlineBusy = false;
+        $('btnCreateRoom').disabled = false;
+      }
+    }
+
+    async function joinOnlineRoom() {
+      AudioEngine.init();
+      AudioEngine.click();
+      if (onlineBusy) return;
+      const code = ($('inputRoomCode').value || '').replace(/\D/g, '').trim();
+      if (code.length !== 4) {
+        setLobbyBanner('⚠️ Enter a valid 4-digit Room Code.', 'warn');
+        return;
+      }
+
+      onlineBusy = true;
+      $('btnJoinRoom').disabled = true;
+      setLobbyBanner(`Joining room ${code}...`, 'neutral');
+
+      try {
+        const uid = await ensureOnlineAuth();
+        fbReady = true;
+        setOnlineBadge('live', 'LIVE');
+
+        const ref = roomDocRef(code);
+        await runTransaction(fbDb, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) throw new Error('ROOM_NOT_FOUND');
+          const d = snap.data();
+          if (d.hostUid === uid) throw new Error('OWN_ROOM');
+          if (d.status !== 'waiting' || d.guestUid !== null) throw new Error('ROOM_FULL');
+
+          tx.update(ref, {
+            guestUid: uid,
+            status: 'playing',
+            lastMoveAt: Date.now(),
+            updatedAt: serverTimestamp()
+          });
+        });
+
+        onlineRoomCode = code;
+        onlineRole = 'O';
+        lastAnimatedShotSeq = 0;
+        lastAnimatedDiceSeq = 0;
+        game.xpAwarded = false;
+        game.stats = { xoWinsX: 0, bestStreakX: 0 };
+
+        $('modalOnline').classList.add('hidden');
+        subscribeToOnlineRoom(code);
+      } catch (err) {
+        setLobbyBanner(friendlyFirebaseError(err), 'err');
+      } finally {
+        onlineBusy = false;
+        $('btnJoinRoom').disabled = false;
+      }
+    }
+
+    function subscribeToOnlineRoom(code) {
+      detachOnlineListener();
+      game.token++;
+      game.mode = 'online';
+
+      onlineUnsub = onSnapshot(roomDocRef(code), (snap) => {
+        if (!snap.exists()) {
+          if (!$('modalOnline').classList.contains('hidden')) {
+            $('onlineWaiting').classList.add('hidden');
+            $('onlineChoices').classList.remove('hidden');
+            setLobbyBanner('Room was closed.', 'warn');
+          }
+          return;
+        }
+
+        const d = snap.data();
+        if (d.status === 'waiting') return;
+
+        // Match started -> hide lobby modal and show arena
+        if (!$('modalOnline').classList.contains('hidden')) {
+          $('modalOnline').classList.add('hidden');
+        }
+        if ($('screenGame').classList.contains('hidden')) {
+          $('modalResult').classList.add('hidden');
+          showScreen('game');
+        }
+
+        const prevStreaks = { ...game.streaks };
+
+        // Sync remote state into local game object
+        game.menCount = d.menCount === 2 ? 2 : 3;
+        game.diceCount = d.diceCount === 3 ? 3 : 2;
+        game.board = Array.isArray(d.board) ? d.board : Array(9).fill('');
+        game.xQueue = Array.isArray(d.xQueue) ? d.xQueue : [];
+        game.oQueue = Array.isArray(d.oQueue) ? d.oQueue : [];
+        game.turn = d.turn || 'X';
+        game.xoStarter = d.xoStarter || 'X';
+        game.phase = d.phase || 'xo';
+        game.activeActor = d.activeActor || game.turn;
+        game.winLine = d.winLine || null;
+        game.streaks = d.streaks || { X: 0, O: 0 };
+        game.rollsTotal = Number(d.rollsTotal || 0);
+        game.rollsLeft = Number(d.rollsLeft || 0);
+        game.soldiers = d.soldiers || createSoldiersMap(game.menCount);
+        game.lastDice = d.lastDice || null;
+        game.shots = Array.isArray(d.shots) ? d.shots : [];
+        game.attackSlot = d.attackSlot || null;
+        game.winner = d.winner || null;
+        game.winReason = d.winReason || '';
+        game.lastMoveAt = Number(d.lastMoveAt || Date.now());
+
+        configureArenaUI();
+        startClock();
+
+        // Check streak pop
+        ['X', 'O'].forEach((s) => {
+          if ((game.streaks[s] || 0) >= 2 && game.streaks[s] > (prevStreaks[s] || 0)) {
+            flashStreakBanner(game.streaks[s], s === onlineRole);
+          }
+        });
+
+        // Trigger Cinematic Shot Animation once per new shot sequence
+        const latestShot = game.shots.length ? game.shots[game.shots.length - 1] : null;
+        if (latestShot && latestShot.seq > lastAnimatedShotSeq) {
+          lastAnimatedShotSeq = latestShot.seq;
+          playCinematicShotAnimation(latestShot, () => {
+            renderAll();
+            if (game.phase === 'gameover' || d.status === 'finished') {
+              concludeMatch();
+            }
+          });
+          return;
+        }
+
+        // Trigger Dice Animation once per new dice sequence
+        if (game.lastDice && game.lastDice.seq > lastAnimatedDiceSeq) {
+          lastAnimatedDiceSeq = game.lastDice.seq;
+          playDicePresentation(game.lastDice, () => {
+            renderAll();
+            if (game.phase === 'gameover' || d.status === 'finished') {
+              concludeMatch();
+            }
+          });
+          return;
+        }
+
+        renderAll();
+        if (game.phase === 'gameover' || d.status === 'finished') {
+          concludeMatch();
+        }
+      }, (err) => {
+        showToast(friendlyFirebaseError(err));
+      });
+    }
+
+    async function cancelWaitingRoom() {
+      AudioEngine.click();
+      const code = onlineRoomCode;
+      detachOnlineListener();
+      onlineRoomCode = null;
+      onlineRole = null;
+      $('onlineWaiting').classList.add('hidden');
+      $('onlineChoices').classList.remove('hidden');
+      setLobbyBanner('Room cancelled.', 'neutral');
+      if (code && fbReady) {
+        try { await deleteDoc(roomDocRef(code)); } catch (e) {}
+      }
+    }
+
+    async function confirmOnlineForfeit() {
+      AudioEngine.click();
+      $('modalForfeit').classList.add('hidden');
+      if (game.mode === 'online' && onlineRoomCode && game.phase !== 'gameover') {
+        const opp = enemyOf(onlineRole);
+        try {
+          await updateDoc(roomDocRef(onlineRoomCode), {
+            status: 'finished',
+            phase: 'gameover',
+            winner: opp,
+            winReason: 'forfeit',
+            updatedAt: serverTimestamp()
+          });
+        } catch (e) {
+          // If offline, leave gracefully
+          detachOnlineListener();
+          showScreen('home');
+        }
+      } else {
+        detachOnlineListener();
+        showScreen('home');
+      }
+    }
+
+    // ---------------- MATCH CONCLUSION & XP ----------------
+    function concludeMatch() {
+      stopClock();
+      clearIdleHint();
+      game.phase = 'gameover';
+
+      const iWon = game.winner === mySide();
+      let xpGain = 0;
+      if (!game.xpAwarded) {
+        game.xpAwarded = true;
+        if (game.mode === 'ranked') xpGain = iWon ? 10 : 4;
+        else if (game.mode === 'online') xpGain = iWon ? 15 : 6;
+        else xpGain = 0;
+      }
+      const xpRes = awardXP(xpGain);
+
+      if (iWon) AudioEngine.win();
+      else AudioEngine.lose();
+
+      $('resBadge').textContent = iWon ? 'WAR WON' : 'WAR LOST';
+      $('resTitle').textContent = iWon ? 'VICTORY!' : 'DEFEAT';
+      $('resTitle').className = `font-marker text-3xl leading-tight ${iWon ? 'text-blue-700' : 'text-red-600'}`;
+
+      let reasonText = iWon
+        ? `All ${game.menCount} enemy soldiers eliminated!`
+        : `All ${game.menCount} of your soldiers were eliminated.`;
+      if (game.winReason === 'timeout') {
+        reasonText = iWon ? 'Opponent timed out (60s AFK)!' : 'Match lost due to 60s timeout.';
+      } else if (game.winReason === 'forfeit') {
+        reasonText = iWon ? 'Opponent forfeited the match!' : 'You forfeited the match.';
+      }
+      $('resSub').textContent = reasonText;
+
+      const lu = $('resLevelUpBanner');
+      if (xpRes.leveledUp) {
+        lu.textContent = `🎉 LEVEL UP! Reached Level ${xpRes.newLevel} (${getRankTitle(xpRes.newLevel)})!`;
+        lu.classList.remove('hidden');
+      } else {
+        lu.classList.add('hidden');
+      }
+
+      $('resXoWins').textContent = game.stats.xoWinsX;
+      $('resBestStreak').textContent = game.stats.bestStreakX;
+      $('resXpGain').textContent = `+${xpGain} XP`;
+
+      const need = xpNeededForLevel(profile.level);
+      const pct = profile.level >= MAX_LEVEL ? 100 : Math.min(100, Math.round((profile.xp / need) * 100));
+      $('resLvlLabel').textContent = `LVL ${profile.level} • ${getRankTitle(profile.level)}`;
+      $('resXpLabel').textContent = profile.level >= MAX_LEVEL ? 'MAX LEVEL' : `${profile.xp} / ${need} XP`;
+      $('resXpBar').style.width = `${pct}%`;
+
+      $('modalResult').classList.remove('hidden');
+    }
+
+    // ---------------- SOLO HINT & PLAY-STORE-READY ADMOB HOOK ----------------
+    async function onHintClick() {
+      if (!isSolo() || game.phase !== 'xo' || game.turn !== 'X') return;
+      AudioEngine.init();
+      AudioEngine.click();
+
+      if (game.freeHints > 0) {
+        game.freeHints--;
+        applyHint();
+        return;
+      }
+
+      // Play-Store-ready Capacitor AdMob Bridge hook with clean fallback preview
+      if (window.AdMobBridge && typeof window.AdMobBridge.showRewardedHint === 'function') {
+        try {
+          const rewarded = await window.AdMobBridge.showRewardedHint();
+          if (rewarded) applyHint();
+        } catch (e) {
+          showToast('Ad unavailable right now.');
+        }
+      } else {
+        playRewardedAdPreview(() => applyHint());
+      }
+    }
+
+    function applyHint() {
+      clearIdleHint();
+      const best = computeBestMoveFor('X', 7);
+      if (best !== -1) {
+        game.hintCell = best;
+        renderXoBoard();
+        updateHintButton();
+        setCoach('💡', 'Highlighted square is your strongest Infinity move!');
+      }
+    }
+
+    function playRewardedAdPreview(onComplete) {
+      const modal = $('modalAd');
+      const countEl = $('adCountdown');
+      const barEl = $('adProgressBar');
+      modal.classList.remove('hidden');
+      let sec = 3;
+      countEl.textContent = sec;
+      barEl.style.width = '0%';
+
+      const iv = setInterval(() => {
+        sec--;
+        countEl.textContent = Math.max(0, sec);
+        barEl.style.width = `${Math.round(((3 - sec) / 3) * 100)}%`;
+        if (sec <= 0) {
+          clearInterval(iv);
+          modal.classList.add('hidden');
+          showToast('💡 +1 Hint Unlocked!');
+          if (onComplete) onComplete();
+        }
+      }, 1000);
+    }
+
+    // ---------------- MASTER RENDER ----------------
+    function renderAll() {
+      renderBattlefield('battlefieldRows', 'battlefieldSvg', true);
+      renderXoBoard();
+      renderDicePanel();
+
+      if (dicePresentationActive || shotAnimationActive) return;
+
+      if (game.phase === 'xo') {
+        const mine = game.turn === mySide();
+        const myQ = mySide() === 'X' ? game.xQueue : game.oQueue;
+        if (mine) {
+          setCoach('✏️', myQ.length >= 3 ? '3 marks active! Your oldest mark vanishes next.' : 'Your turn — tap any empty square!');
+        } else {
+          setCoach('⏳', isSolo() ? 'AI is thinking...' : 'Waiting for opponent move...');
+        }
+      } else if (game.phase === 'dice') {
+        setCoach('🎲', game.activeActor === mySide() ? 'Tap ROLL DICE to upgrade your army!' : 'Opponent is rolling the dice...');
+      } else if (game.phase === 'wildcard') {
+        setCoach('⭐', game.activeActor === mySide() ? 'Odd Wildcard! Choose a soldier to upgrade.' : 'Opponent picking Odd Wildcard...');
+      } else if (game.phase === 'attack') {
+        setCoach('🔫', game.activeActor === mySide() ? `Slot #${game.attackSlot} ARMED! Tap ANY alive enemy to shoot!` : `Enemy #${game.attackSlot} ARMED! Choosing target...`);
+      }
+    }
+
+    // ---------------- DRAWER, RULES & RANK LADDER ----------------
+    function openDrawer(open) {
+      $('drawerBackdrop').classList.toggle('hidden', !open);
+      $('drawerPanel').classList.toggle('open', open);
+    }
+
+    function openLadderModal() {
+      const lvl = profile.level;
+      const need = xpNeededForLevel(lvl);
+      const pct = lvl >= MAX_LEVEL ? 100 : Math.min(100, Math.round((profile.xp / need) * 100));
+      $('ladderRankTitle').textContent = getRankTitle(lvl);
+      $('ladderLvlSub').textContent = lvl >= MAX_LEVEL ? 'Level 50 • MAX RANK' : `Level ${lvl} • ${profile.xp} / ${need} XP`;
+      $('ladderXpBar').style.width = `${pct}%`;
+
+      const milestones = [
+        { lvl: 0, title: 'Notebook Rookie', desc: 'Approachable AI • Learn Infinity XO' },
+        { lvl: 10, title: 'Bench Captain', desc: 'Sharp blocking & tactical setups' },
+        { lvl: 20, title: 'Ink Commander', desc: 'Deep Infinity lookahead AI' },
+        { lvl: 35, title: 'Paper Warlord', desc: 'High-pressure fork traps' },
+        { lvl: 50, title: 'Grandmaster 50', desc: 'Depth-7 ruthless Minimax mastery' }
+      ];
+      const wrap = $('ladderMilestones');
+      wrap.innerHTML = '';
+      milestones.forEach((m) => {
+        const reached = lvl >= m.lvl;
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between p-2.5 rounded-xl border text-xs ${reached ? 'bg-blue-50 border-blue-200' : 'bg-white border-slate-200 opacity-70'}`;
+        row.innerHTML = `
+          <div>
+            <div class="font-extrabold ${reached ? 'text-blue-800' : 'text-slate-700'}">LVL ${m.lvl} • ${m.title}</div>
+            <div class="text-[10px] text-slate-500">${m.desc}</div>
+          </div>
+          <span class="text-sm">${reached ? '✅' : '🔒'}</span>
+        `;
+        wrap.appendChild(row);
+      });
+      $('modalLadder').classList.remove('hidden');
+    }
+
+    function selectRuleTab(idx) {
+      for (let i = 0; i < 3; i++) {
+        $(`ruleTab${i}`).className = i === idx
+          ? 'py-1.5 rounded-lg text-[10.5px] font-extrabold bg-blue-600 text-white'
+          : 'py-1.5 rounded-lg text-[10.5px] font-extrabold text-slate-600';
+        $(`rulePanel${i}`).classList.toggle('hidden', i !== idx);
+      }
+    }
+
+    function syncAudioDrawerUI() {
+      $('toggleMusic').classList.toggle('on', profile.musicOn);
+      $('sliderMusicVol').value = profile.musicVol;
+      $('toggleSfx').classList.toggle('on', profile.sfxOn);
+      $('sliderSfxVol').value = profile.sfxVol;
+      $('toggleVib').classList.toggle('on', profile.vibOn);
+    }
+
+    // ---------------- APP INITIALIZATION (ZERO INLINE ONCLICK) ----------------
+    function init() {
+      loadProfile();
+      updateLevelUI();
+      renderHomeToggles();
+      syncAudioDrawerUI();
+      initFirebase();
+
+      // Auto-pause peaceful music when app is minimized/backgrounded on Android
+      document.addEventListener('visibilitychange', () => AudioEngine.handleVisibility());
+
+      // Start peaceful music softly on first interaction
+      const unlockAudio = () => {
+        AudioEngine.init();
+        document.removeEventListener('pointerdown', unlockAudio);
+      };
+      document.addEventListener('pointerdown', unlockAudio, { passive: true });
+
+      // Header & Drawer Events
+      on('btnHeaderBack', 'click', () => {
+        AudioEngine.click();
+        if (game.mode === 'online' && game.phase !== 'gameover') {
+          $('modalForfeit').classList.remove('hidden');
+        } else {
+          detachOnlineListener();
+          showScreen('home');
+        }
+      });
+      on('btnLevelPill', 'click', () => { AudioEngine.click(); openLadderModal(); });
+      on('btnOpenDrawer', 'click', () => { AudioEngine.click(); openDrawer(true); });
+      on('btnCloseDrawer', 'click', () => { AudioEngine.click(); openDrawer(false); });
+      on('drawerBackdrop', 'click', () => openDrawer(false));
+
+      // Audio & Vibration Controls
+      on('toggleMusic', 'click', () => {
+        profile.musicOn = !profile.musicOn;
+        saveProfile();
+        syncAudioDrawerUI();
+        AudioEngine.applyVolumes();
+      });
+      on('sliderMusicVol', 'input', (e) => {
+        profile.musicVol = Number(e.target.value);
+        saveProfile();
+        AudioEngine.applyVolumes();
+      });
+      on('toggleSfx', 'click', () => {
+        profile.sfxOn = !profile.sfxOn;
+        saveProfile();
+        syncAudioDrawerUI();
+        AudioEngine.applyVolumes();
+      });
+      on('sliderSfxVol', 'input', (e) => {
+        profile.sfxVol = Number(e.target.value);
+        saveProfile();
+        AudioEngine.applyVolumes();
+      });
+      on('toggleVib', 'click', () => {
+        profile.vibOn = !profile.vibOn;
+        saveProfile();
+        syncAudioDrawerUI();
+        if (profile.vibOn) vibrate(20);
+      });
+
+      // Rules & Ladder Modals
+      on('btnDrawerRules', 'click', () => { AudioEngine.click(); openDrawer(false); selectRuleTab(0); $('modalRules').classList.remove('hidden'); });
+      on('btnCloseRules', 'click', () => { AudioEngine.click(); $('modalRules').classList.add('hidden'); });
+      on('ruleTab0', 'click', () => { AudioEngine.click(); selectRuleTab(0); });
+      on('ruleTab1', 'click', () => { AudioEngine.click(); selectRuleTab(1); });
+      on('ruleTab2', 'click', () => { AudioEngine.click(); selectRuleTab(2); });
+      on('btnCloseLadder', 'click', () => { AudioEngine.click(); $('modalLadder').classList.add('hidden'); });
+
+      // Home Setup Toggles (2/3 MEN & 2/3 DICE)
+      on('optMen2', 'click', () => { AudioEngine.click(); profile.menCount = 2; saveProfile(); renderHomeToggles(); });
+      on('optMen3', 'click', () => { AudioEngine.click(); profile.menCount = 3; saveProfile(); renderHomeToggles(); });
+      on('optDice2', 'click', () => { AudioEngine.click(); profile.diceCount = 2; saveProfile(); renderHomeToggles(); });
+      on('optDice3', 'click', () => { AudioEngine.click(); profile.diceCount = 3; saveProfile(); renderHomeToggles(); });
+
+      // Home 3 Mode Buttons
+      on('btnPlayRanked', 'click', () => startSoloMatch('ranked'));
+      on('btnPlayPractice', 'click', () => startSoloMatch('practice'));
+      on('btnOpenOnline', 'click', () => {
+        AudioEngine.click();
+        renderHomeToggles();
+        $('onlineChoices').classList.remove('hidden');
+        $('onlineWaiting').classList.add('hidden');
+        $('inputRoomCode').value = '';
+        if (fbReady) {
+          setLobbyBanner('✅ Live Firebase connected! Create a room or join a friend.', 'ok');
+        }
+        $('modalOnline').classList.remove('hidden');
+      });
+
+      // Online Lobby Controls
+      on('btnCloseOnline', 'click', () => {
+        if (!$('onlineWaiting').classList.contains('hidden')) {
+          cancelWaitingRoom();
+        } else {
+          AudioEngine.click();
+        }
+        $('modalOnline').classList.add('hidden');
+      });
+      on('btnCreateRoom', 'click', createOnlineRoom);
+      on('btnJoinRoom', 'click', joinOnlineRoom);
+      on('btnCancelWait', 'click', cancelWaitingRoom);
+
+      on('btnCopyRoomCode', 'click', () => {
+        AudioEngine.click();
+        if (!onlineRoomCode) return;
+        copyTextSafe(onlineRoomCode);
+        showToast(`📋 Code ${onlineRoomCode} copied!`);
+      });
+      on('btnShareRoomCode', 'click', async () => {
+        AudioEngine.click();
+        if (!onlineRoomCode) return;
+        const shareText = `Join my XO Notebook War Online 1v1 match! Room Code: ${onlineRoomCode} (${profile.menCount} MEN • ${profile.diceCount} DICE)`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'XO Notebook War', text: shareText });
+            return;
+          } catch (e) {}
+        }
+        copyTextSafe(shareText);
+        showToast('📋 Invite copied to clipboard!');
+      });
+
+      // Forfeit Modal
+      on('btnOnlineForfeit', 'click', () => { AudioEngine.click(); $('modalForfeit').classList.remove('hidden'); });
+      on('btnStayMatch', 'click', () => { AudioEngine.click(); $('modalForfeit').classList.add('hidden'); });
+      on('btnConfirmForfeit', 'click', confirmOnlineForfeit);
+
+      // Game Arena Actions
+      on('btnRollDice', 'click', () => handleDiceRollTap(false));
+      on('btnHint', 'click', onHintClick);
+      on('btnRestartGame', 'click', () => startSoloMatch(game.mode));
+      on('btnInspectPage', 'click', () => {
+        AudioEngine.click();
+        $('modalInspect').classList.remove('hidden');
+        renderBattlefield('inspectRows', 'inspectSvg', false);
+      });
+      on('btnCloseInspect', 'click', () => { AudioEngine.click(); $('modalInspect').classList.add('hidden'); });
+
+      // Match Result Modal
+      on('btnResMenu', 'click', () => {
+        AudioEngine.click();
+        $('modalResult').classList.add('hidden');
+        detachOnlineListener();
+        showScreen('home');
+      });
+      on('btnResAgain', 'click', () => {
+        AudioEngine.click();
+        $('modalResult').classList.add('hidden');
+        if (game.mode === 'online') {
+          detachOnlineListener();
+          showScreen('home');
+          $('btnOpenOnline').click();
+        } else {
+          startSoloMatch(game.mode);
+        }
+      });
+
+      // Redraw shot lines accurately on resize/orientation
+      window.addEventListener('resize', () => {
+        if (!$('screenGame').classList.contains('hidden')) {
+          drawPermanentShotLines('battlefieldRows', 'battlefieldSvg');
+        }
+      });
+
+      showScreen('home');
+    }
+
+    window.addEventListener('load', init);
+  </script>
+</body>
+</html>
