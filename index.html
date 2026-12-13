@@ -2982,6 +2982,36 @@
     }
 
     // ---------------- SOLO HINT & PLAY-STORE-READY ADMOB HOOK ----------------
+       // ---------------- ADMOB REWARDED CONFIG & BRIDGE ----------------
+    const ADMOB_CONFIG = {
+      USE_TEST_ADS: true,
+      ANDROID_APP_ID: "ca-app-pub-8180440850222240~2602314157",
+      REAL_REWARDED_UNIT_ID: "ca-app-pub-8180440850222240/7458734214",
+      TEST_REWARDED_UNIT_ID: "ca-app-pub-3940256099942544/5224354917"
+    };
+
+    window.AdMobBridge = {
+      getRewardedUnitId() {
+        return ADMOB_CONFIG.USE_TEST_ADS
+          ? ADMOB_CONFIG.TEST_REWARDED_UNIT_ID
+          : ADMOB_CONFIG.REAL_REWARDED_UNIT_ID;
+      },
+      async showRewardedHint() {
+        const adUnitId = this.getRewardedUnitId();
+        const capAdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+
+        if (capAdMob && typeof capAdMob.prepareRewardVideoAd === "function") {
+          await capAdMob.prepareRewardVideoAd({ adId: adUnitId, isTesting: ADMOB_CONFIG.USE_TEST_ADS });
+          const reward = await capAdMob.showRewardVideoAd();
+          return Boolean(reward);
+        }
+
+        return await new Promise((resolve) => {
+          playRewardedAdPreview(() => resolve(true));
+        });
+      }
+    };
+ 
     async function onHintClick() {
       if (!isSolo() || game.phase !== 'xo' || game.turn !== 'X') return;
       AudioEngine.init();
